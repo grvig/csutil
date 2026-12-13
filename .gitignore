@@ -1,0 +1,29 @@
+# Private notes and local settings
+.claude/
+CLAUDE.md
+.mcp.json
+.env*
+
+# Local scratch files. Real lineups go in lineups/.
+data/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+
+# Android and Gradle
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.jks
+*.keystore
+
+# Node
+node_modules/
