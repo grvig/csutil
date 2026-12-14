@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The laptop's address is only known at run time and this file cannot match address
+    ranges, so unencrypted traffic is allowed here. parseAddress() only accepts
+    addresses on the local network, and nothing else in the app connects anywhere.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
+</network-security-config>
