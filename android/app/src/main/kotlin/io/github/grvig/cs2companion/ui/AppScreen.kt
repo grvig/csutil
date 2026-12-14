@@ -1,0 +1,136 @@
+package io.github.grvig.cs2companion.ui
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import io.github.grvig.cs2companion.live.LaptopLink
+
+@Composable
+fun AppScreen(link: LaptopLink) {
+    val match by link.match.collectAsStateWithLifecycle()
+    val connected by link.connected.collectAsStateWithLifecycle()
+    var showConnection by rememberSaveable { mutableStateOf(false) }
+    val view = LocalView.current
+    val context = LocalContext.current
+    val matchMap = match.map
+
+    SideEffect { view.keepScreenOn = matchMap != null }
+    val allowed = rememberNetworkPermission()
+    RunWhileVisible(link, allowed)
+
+    Column(Modifier.fillMaxSize().background(Background).safeDrawingPadding()) {
+        StatusBar(
+            side = match.side,
+            title = matchMap?.let(::mapLabel) ?: "No match",
+            detail = phaseLabel(match),
+            connection = connectionLabel(connected, allowed),
+            connected = connected,
+            onConnectionClick = {
+                if (allowed) {
+                    showConnection = true
+                } else {
+                    openAppSettings(context)
+                }
+            },
+        )
+        Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(phaseLabel(match), style = MaterialTheme.typography.displaySmall)
+        }
+    }
+    if (showConnection) {
+        val saved by link.saved.collectAsStateWithLifecycle()
+        val found by link.found.collectAsStateWithLifecycle()
+        ConnectionDialog(
+            saved = saved,
+            found = found,
+            onUse = {
+                link.use(it)
+                showConnection = false
+            },
+            onDismiss = { showConnection = false },
+        )
+    }
+}
+
+private fun connectionLabel(connected: Boolean, allowed: Boolean): String {
+    if (!allowed) {
+        return "No network access"
+    }
+    if (connected) {
+        return "Laptop"
+    }
+    return "Laptop not connected"
+}
+
+/** Connects while the app is on screen, and again when the permission changes. */
+@Composable
+private fun RunWhileVisible(link: LaptopLink, allowed: Boolean) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(link, allowed) {
+        if (allowed) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { link.run() }
+        }
+    }
+}
+
+/** Android 17 asks before an app may reach the local network. */
+@Composable
+private fun rememberNetworkPermission(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN) {
+        return true
+    }
+    val permission = Manifest.permission.ACCESS_LOCAL_NETWORK
+    val context = LocalContext.current
+    val request = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) {}
+    var allowed by remember { mutableStateOf(false) }
+    var asked by rememberSaveable { mutableStateOf(false) }
+    // Also runs after the prompt closes and after a visit to the settings.
+    LifecycleResumeEffect(Unit) {
+        val granted = ContextCompat.checkSelfPermission(context, permission)
+        allowed = granted == PackageManager.PERMISSION_GRANTED
+        if (!allowed && !asked) {
+            asked = true
+            request.launch(permission)
+        }
+        onPauseOrDispose {}
+    }
+    return allowed
+}
+
+private fun openAppSettings(context: Context) {
+    val app = Uri.fromParts("package", context.packageName, null)
+    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+}
