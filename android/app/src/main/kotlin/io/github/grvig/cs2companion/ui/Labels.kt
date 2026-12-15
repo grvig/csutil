@@ -20,3 +20,24 @@ fun phaseLabel(match: MatchState): String {
         else -> ""
     }
 }
+
+fun detailLabel(match: MatchState, browsing: Boolean): String {
+    if (match.map == null) {
+        return "No match"
+    }
+    if (browsing) {
+        return "Browsing"
+    }
+    return phaseLabel(match)
+}
+
+fun throwLabel(throwType: String): String =
+    when (throwType) {
+        "stand" -> "Standing throw"
+        "crouch" -> "Crouch throw"
+        "walk" -> "Walking throw"
+        "run" -> "Running throw"
+        "jump" -> "Jump throw"
+        "run jump" -> "Run and jump throw"
+        else -> throwType
+    }
