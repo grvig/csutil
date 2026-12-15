@@ -25,6 +25,77 @@ needed.
 
 See [ROADMAP.md](ROADMAP.md) for what works and what is planned.
 
+## Laptop setup
+
+Needs Windows and Python 3.12 or newer.
+
+```powershell
+cd companion
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[build]"
+.venv\Scripts\python build_exe.py
+```
+
+Start `companion\dist\CS2 Utility Companion.exe`. On the first run it finds CS2,
+adds its Game State Integration file to `game/csgo/cfg` and shows an icon in the
+system tray. If CS2 was open, restart it once. The tray menu shows the status and
+the laptop's address, and can start the program with Windows.
+
+If Windows asks about network access, allow it for the kind of network you use.
+
+## Phone setup
+
+Needs Android 10 or newer. Build the app with Android Studio or JDK 17 and newer:
+
+```powershell
+cd android
+.\gradlew :app:assembleRelease
+```
+
+Install `android\app\build\outputs\apk\release\app-release.apk`. Android 17 asks for
+access to nearby devices, which is what lets the app reach the laptop.
+
+The app finds the laptop on its own when both are on the same network. If it does
+not, tap the connection status and type the address from the tray menu.
+
+## If the phone does not connect
+
+- **Windows Firewall.** If it blocks the program, the tray menu has an item to let
+  the phone through. It needs admin rights and only opens the local network. The
+  same rule by hand, in a terminal run as administrator:
+
+  ```powershell
+  netsh advfirewall firewall add rule name="CS2 Utility Companion" dir=in action=allow program="C:\PATH\TO\CS2 Utility Companion.exe" profile=any remoteip=localsubnet
+  ```
+
+- **College or public Wi-Fi.** These networks often stop devices from seeing each
+  other. Turn on the phone's hotspot and connect the laptop to it, or use the
+  mobile hotspot in Windows settings and connect the phone to that.
+- **VPN.** Turn it off on both devices, or allow local network access in it.
+
+## Development
+
+```powershell
+cd companion
+.venv\Scripts\python -m pip install -e ".[dev,tools]"
+.venv\Scripts\python -m pytest
+.venv\Scripts\python -m ruff check .
+.venv\Scripts\python -m mypy
+```
+
+The whole chain can be tried without CS2. Start the laptop program in one terminal
+and send it a saved match from another:
+
+```powershell
+.venv\Scripts\python -m cs2_companion --console
+.venv\Scripts\python -m cs2_companion.replay tests\fixtures\handwritten_mirage.jsonl
+```
+
+Debug builds of the app include a fake map and show unverified lineups. Release
+builds only show lineups marked as verified.
+
+Lineup data is described in [lineups/README.md](lineups/README.md).
+
 ## What it does not do
 
 It only reads what CS2 sends through Game State Integration. It does not read
