@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lineups for one map",
+  "type": "object",
+  "required": ["map", "name", "sides", "lineups"],
+  "additionalProperties": false,
+  "properties": {
+    "map": { "type": "string", "pattern": "^[a-z]+_[a-z0-9_]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "sides": {
+      "type": "object",
+      "propertyNames": { "enum": ["T", "CT"] },
+      "additionalProperties": { "$ref": "#/$defs/side" }
+    },
+    "lineups": { "type": "array", "items": { "$ref": "#/$defs/lineup" } }
+  },
+  "$defs": {
+    "side": {
+      "type": "object",
+      "required": ["spawnTarget", "spawnSource", "spawns"],
+      "additionalProperties": false,
+      "properties": {
+        "spawnTarget": { "type": "string", "minLength": 1 },
+        "spawnSource": { "type": "string", "minLength": 1 },
+        "spawns": { "type": "array", "items": { "$ref": "#/$defs/spawn" } }
+      }
+    },
+    "spawn": {
+      "type": "object",
+      "required": ["number", "x", "y", "z", "yaw", "priority"],
+      "additionalProperties": false,
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" },
+        "yaw": { "type": "number" },
+        "priority": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "lineup": {
+      "type": "object",
+      "required": [
+        "id", "map", "side", "grenade", "target", "spawn", "position", "angle",
+        "throw", "click", "instructions", "images", "source", "verified"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "map": { "type": "string" },
+        "side": { "enum": ["T", "CT"] },
+        "grenade": { "enum": ["smoke", "flash", "he", "molotov", "decoy"] },
+        "target": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "spawn": { "type": ["integer", "null"] },
+        "position": { "$ref": "#/$defs/numbers", "minItems": 3, "maxItems": 3 },
+        "angle": { "$ref": "#/$defs/numbers", "minItems": 2, "maxItems": 2 },
+        "throw": { "enum": ["stand", "crouch", "walk", "run", "jump", "run jump"] },
+        "click": { "enum": ["left", "right", "both"] },
+        "instructions": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "images": {
+          "type": "object",
+          "required": ["stand", "aim"],
+          "additionalProperties": false,
+          "properties": {
+            "stand": { "$ref": "#/$defs/image" },
+            "aim": { "$ref": "#/$defs/image" }
+          }
+        },
+        "source": { "type": ["string", "null"] },
+        "verified": { "type": "boolean" }
+      }
+    },
+    "numbers": { "type": "array", "items": { "type": "number" } },
+    "image": { "type": "string", "pattern": "^images/[a-z0-9-]+\\.(webp|png|jpg)$" }
+  }
+}
