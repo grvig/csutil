@@ -24,6 +24,7 @@ dev = [
     "ruff>=0.14",
     "types-jsonschema",
 ]
+build = ["pyinstaller>=6.22"]
 # For checking and recording lineups. The laptop program does not need these.
 tools = [
     "jsonschema>=4.25",
@@ -53,5 +54,5 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [[tool.mypy.overrides]]
-module = ["keyvalues3", "vpk"]
+module = ["keyvalues3", "pystray", "vpk"]
 ignore_missing_imports = true
