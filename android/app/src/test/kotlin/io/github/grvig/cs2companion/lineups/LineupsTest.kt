@@ -1,0 +1,68 @@
+package io.github.grvig.cs2companion.lineups
+
+import io.github.grvig.cs2companion.live.MatchState
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+private fun fakeLineup(id: String, target: String, spawn: Int?, verified: Boolean): String =
+    """{"id": "$id", "map": "de_fake", "side": "T", "grenade": "smoke",
+        "target": "$target", "spawn": $spawn, "position": [0, 0, 0], "angle": [0, 0],
+        "throw": "jump", "click": "left", "instructions": "Fake.",
+        "images": {"stand": "images/s.png", "aim": "images/a.png"},
+        "source": null, "verified": $verified}"""
+
+private val FAKE_MAP = """{"map": "de_fake", "name": "Fake", "sides": {"T": {
+    "spawnTarget": "Window", "spawnSource": "Made up", "spawns": []}}, "lineups": [
+    ${fakeLineup("window-1", "Window", 1, true)},
+    ${fakeLineup("window-2", "Window", 2, false)},
+    ${fakeLineup("stairs-1", "Stairs", 1, true)},
+    ${fakeLineup("jungle", "Jungle", null, true)}]}"""
+
+class LineupsTest {
+    private val map = parseMap(FAKE_MAP, "fake", includeUnverified = false)
+    private val freeze = MatchState(map = "de_fake", side = "T", phase = "freezetime")
+    private val live = freeze.copy(phase = "live")
+
+    @Test
+    fun hidesUnverifiedLineups() {
+        assertEquals(listOf("window-1", "stairs-1", "jungle"), map.lineups.map { it.id })
+        assertEquals(4, parseMap(FAKE_MAP, "fake", includeUnverified = true).lineups.size)
+        assertEquals("fake/images/a.png", map.lineups.first().images.aim)
+    }
+
+    @Test
+    fun spawnOpensItsOwnWindowSmoke() {
+        assertEquals("window-1", map.selectSpawn("T", 1).lineup?.id)
+        assertNull(map.selectSpawn("T", 2).lineup)
+        assertEquals(2, map.selectSpawn("T", 2).spawn)
+    }
+
+    @Test
+    fun otherLineupsMustBeReachable() {
+        assertEquals(listOf("jungle"), map.otherLineups("T", Selection()).map { it.id })
+        val fromSpawn = map.otherLineups("T", map.selectSpawn("T", 1))
+        assertEquals(listOf("stairs-1", "jungle"), fromSpawn.map { it.id })
+    }
+
+    @Test
+    fun choiceLastsUntilTheNextRound() {
+        val chosen = map.selectSpawn("T", 1)
+        assertEquals(chosen, chosen.after(freeze, freeze.copy(grenades = mapOf("smoke" to 1))))
+        assertEquals(chosen, chosen.after(freeze, live))
+        assertEquals(chosen, chosen.after(live, live.copy(bomb = "planted")))
+        assertEquals(chosen, chosen.after(live, live.copy(phase = "over")))
+        assertEquals(Selection(), chosen.after(live.copy(phase = "over"), freeze))
+        assertEquals(Selection(), chosen.after(live, live.copy(side = "CT")))
+        assertEquals(Selection(), chosen.after(live, MatchState()))
+    }
+
+    @Test
+    fun readsTheRealMirageFile() {
+        val text = File("../../lineups/mirage/map.json").readText()
+        val mirage = parseMap(text, "mirage", includeUnverified = true)
+        val numbers = mirage.sides.getValue("T").spawns.map { it.number }
+        assertEquals((1..17).toList(), numbers)
+    }
+}

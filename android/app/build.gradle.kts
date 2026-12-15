@@ -30,6 +30,10 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("main").assets.directories += rootDir.resolve("../lineups").path
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
