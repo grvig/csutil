@@ -51,3 +51,25 @@ priority first, then from the top of the map down, and left to right.
 
 Positions, descriptions and screenshots are always our own. A guide can tell us
 that a lineup exists and is credited in `source`, but nothing is copied from it.
+
+## Recording a lineup
+
+Record on a local offline server with CS2 started with `-insecure`, and take that
+launch option away afterwards.
+
+1. Stand at the lineup and aim. Type `getpos` in the console and copy the line.
+2. Take one screenshot of where to stand and one of the crosshair.
+3. Save both from the `companion` folder:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.record de_mirage T Window --spawn SPAWN --getpos "GETPOS LINE" --stand STAND.png --aim AIM.png --throw jump --text "SHORT INSTRUCTIONS"
+```
+
+It is saved with `verified` set to `false`. Debug builds of the app show it marked
+as not verified, so it can be tested. Set `verified` to `true` after that.
+
+For a new map, read its spawns first:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.spawns de_mirage T --target Window
+```
