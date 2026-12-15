@@ -14,12 +14,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.grvig.cs2companion.lineups.Board
 
 private val DiamondShape = CutCornerShape(50)
 
@@ -57,6 +64,8 @@ fun StatusBar(
     side: String?,
     title: String,
     detail: String,
+    otherBoards: List<Board>,
+    onPickBoard: (Board) -> Unit,
     connection: String,
     connected: Boolean,
     onConnectionClick: () -> Unit,
@@ -69,12 +78,7 @@ fun StatusBar(
         if (side != null) {
             SideBadge(side)
         }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            if (detail.isNotEmpty()) {
-                Text(detail, color = InkQuiet, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+        BoardTitle(title, detail, otherBoards, onPickBoard, Modifier.weight(1f))
         Row(
             Modifier.heightIn(min = 48.dp).clickable(onClick = onConnectionClick).padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -82,6 +86,35 @@ fun StatusBar(
         ) {
             Text(connection, color = InkQuiet, style = MaterialTheme.typography.bodyMedium)
             ConnectionDot(connected)
+        }
+    }
+}
+
+/** Shows the map and phase. Tapping it lists the other maps and sides. */
+@Composable
+private fun BoardTitle(
+    title: String,
+    detail: String,
+    otherBoards: List<Board>,
+    onPickBoard: (Board) -> Unit,
+    modifier: Modifier,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Column(Modifier.clickable(enabled = otherBoards.isNotEmpty()) { open = true }) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            Text(detail, color = InkQuiet, style = MaterialTheme.typography.bodyMedium)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (board in otherBoards) {
+                DropdownMenuItem(
+                    text = { Text("${board.map.name} ${board.side}") },
+                    onClick = {
+                        open = false
+                        onPickBoard(board)
+                    },
+                )
+            }
         }
     }
 }

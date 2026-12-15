@@ -7,14 +7,56 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.grvig.cs2companion.lineups.Board
+import io.github.grvig.cs2companion.lineups.Selection
+import io.github.grvig.cs2companion.lineups.after
+import io.github.grvig.cs2companion.lineups.allBoards
+import io.github.grvig.cs2companion.lineups.loadMaps
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.ui.AppScreen
 import io.github.grvig.cs2companion.ui.AppTheme
+import kotlinx.coroutines.launch
 
 /** Keeps the connection and the chosen lineup when the phone is rotated. */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     val link = LaptopLink(application)
+
+    // Debug builds also show unverified lineups, so they can be tested in the game.
+    val boards = allBoards(loadMaps(application.assets, includeUnverified = BuildConfig.DEBUG))
+
+    var selection by mutableStateOf(Selection())
+        private set
+
+    /** A map picked by hand. It is dropped when the match moves to another map or side. */
+    var pickedBoard by mutableStateOf<Board?>(null)
+        private set
+
+    init {
+        viewModelScope.launch {
+            var previous = link.match.value
+            link.match.collect { next ->
+                selection = selection.after(previous, next)
+                if (next.map != previous.map || next.side != previous.side) {
+                    pickedBoard = null
+                }
+                previous = next
+            }
+        }
+    }
+
+    fun select(choice: Selection) {
+        selection = choice
+    }
+
+    fun pickBoard(board: Board) {
+        pickedBoard = board
+        selection = Selection()
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -26,7 +68,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
         setContent {
             AppTheme {
-                AppScreen(viewModel.link)
+                AppScreen(viewModel)
             }
         }
     }

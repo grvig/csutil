@@ -1,0 +1,20 @@
+package io.github.grvig.cs2companion.lineups
+
+import io.github.grvig.cs2companion.live.MatchState
+
+/** One side of one map, which is what the screen shows. */
+data class Board(val map: MapData, val side: String)
+
+fun allBoards(maps: List<MapData>): List<Board> =
+    maps.flatMap { map -> map.sides.keys.map { Board(map, it) } }
+
+/**
+ * The board for the running match, or the first one for browsing while there is no
+ * match. Returns null when there is nothing to show for this map or side.
+ */
+fun boardFor(match: MatchState, boards: List<Board>): Board? {
+    if (match.map == null) {
+        return boards.firstOrNull()
+    }
+    return boards.find { it.map.map == match.map && it.side == match.side }
+}

@@ -1,0 +1,141 @@
+package io.github.grvig.cs2companion.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import io.github.grvig.cs2companion.lineups.Board
+import io.github.grvig.cs2companion.lineups.Lineup
+import io.github.grvig.cs2companion.lineups.Selection
+import io.github.grvig.cs2companion.lineups.otherLineups
+import io.github.grvig.cs2companion.lineups.selectSpawn
+
+/** The spawn picture or the chosen lineup, with the other lineups along the edge. */
+@Composable
+fun BoardView(board: Board, selection: Selection, onSelect: (Selection) -> Unit) {
+    val others = board.map.otherLineups(board.side, selection)
+    val pick = { lineup: Lineup -> onSelect(selection.copy(lineup = lineup)) }
+    BackHandler(enabled = selection != Selection()) { onSelect(Selection()) }
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        if (maxWidth > maxHeight) {
+            Row(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
+                BoardContent(board, selection, onSelect, Modifier.weight(1f))
+                if (others.isNotEmpty()) {
+                    Column(
+                        Modifier.width(150.dp).verticalScroll(rememberScrollState()),
+                        Arrangement.spacedBy(8.dp),
+                    ) {
+                        for (lineup in others) {
+                            LineupButton(lineup, pick, Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                BoardContent(board, selection, onSelect, Modifier.weight(1f))
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                    Arrangement.spacedBy(8.dp),
+                ) {
+                    for (lineup in others) {
+                        LineupButton(lineup, pick)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoardContent(
+    board: Board,
+    selection: Selection,
+    onSelect: (Selection) -> Unit,
+    modifier: Modifier,
+) {
+    if (selection == Selection()) {
+        SpawnPicture(
+            board.map.sides.getValue(board.side).spawns,
+            onPick = { onSelect(board.map.selectSpawn(board.side, it)) },
+            modifier = modifier.fillMaxSize(),
+        )
+        return
+    }
+    val lineup = selection.lineup
+    Column(modifier.fillMaxSize()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                selectionTitle(board, selection),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            SquareButton("Spawns", onClick = { onSelect(Selection()) })
+        }
+        if (lineup == null) {
+            Message("No verified lineup for this spawn yet.")
+        } else {
+            LineupView(lineup, Modifier.weight(1f))
+        }
+    }
+}
+
+private fun selectionTitle(board: Board, selection: Selection): String {
+    val spawnTarget = board.map.sides.getValue(board.side).spawnTarget
+    val target = selection.lineup?.target ?: spawnTarget
+    val fromSpawn = selection.lineup == null || selection.lineup.spawn != null
+    if (fromSpawn) {
+        return "$target, spawn ${selection.spawn}"
+    }
+    return target
+}
+
+@Composable
+private fun LineupButton(
+    lineup: Lineup,
+    onPick: (Lineup) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SquareButton(lineup.target, modifier, onClick = { onPick(lineup) })
+}
+
+@Composable
+private fun SquareButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    OutlinedButton(onClick, modifier.heightIn(min = 56.dp), shape = RoundedCornerShape(6.dp)) {
+        Text(text, color = Ink, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+fun Message(text: String) {
+    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            color = InkQuiet,
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+        )
+    }
+}

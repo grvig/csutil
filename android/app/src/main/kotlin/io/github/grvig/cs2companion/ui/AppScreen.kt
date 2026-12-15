@@ -10,12 +10,9 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -24,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -34,26 +30,33 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.grvig.cs2companion.MainViewModel
+import io.github.grvig.cs2companion.lineups.Board
+import io.github.grvig.cs2companion.lineups.boardFor
 import io.github.grvig.cs2companion.live.LaptopLink
+import io.github.grvig.cs2companion.live.MatchState
 
 @Composable
-fun AppScreen(link: LaptopLink) {
+fun AppScreen(viewModel: MainViewModel) {
+    val link = viewModel.link
     val match by link.match.collectAsStateWithLifecycle()
     val connected by link.connected.collectAsStateWithLifecycle()
     var showConnection by rememberSaveable { mutableStateOf(false) }
     val view = LocalView.current
     val context = LocalContext.current
-    val matchMap = match.map
+    val board = viewModel.pickedBoard ?: boardFor(match, viewModel.boards)
 
-    SideEffect { view.keepScreenOn = matchMap != null }
+    SideEffect { view.keepScreenOn = match.map != null }
     val allowed = rememberNetworkPermission()
     RunWhileVisible(link, allowed)
 
     Column(Modifier.fillMaxSize().background(Background).safeDrawingPadding()) {
         StatusBar(
-            side = match.side,
-            title = matchMap?.let(::mapLabel) ?: "No match",
-            detail = phaseLabel(match),
+            side = board?.side ?: match.side,
+            title = board?.map?.name ?: mapLabel(match.map.orEmpty()),
+            detail = detailLabel(match, browsing = viewModel.pickedBoard != null),
+            otherBoards = viewModel.boards - setOfNotNull(board),
+            onPickBoard = viewModel::pickBoard,
             connection = connectionLabel(connected, allowed),
             connected = connected,
             onConnectionClick = {
@@ -64,8 +67,10 @@ fun AppScreen(link: LaptopLink) {
                 }
             },
         )
-        Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(phaseLabel(match), style = MaterialTheme.typography.displaySmall)
+        if (board == null) {
+            Message(nothingToShow(match, viewModel.boards))
+        } else {
+            BoardView(board, viewModel.selection, viewModel::select)
         }
     }
     if (showConnection) {
@@ -81,6 +86,17 @@ fun AppScreen(link: LaptopLink) {
             onDismiss = { showConnection = false },
         )
     }
+}
+
+private fun nothingToShow(match: MatchState, boards: List<Board>): String {
+    val board = boards.find { it.map.map == match.map }
+    if (board == null) {
+        return "${mapLabel(match.map.orEmpty())} is not supported yet."
+    }
+    if (match.side == null) {
+        return "Waiting for your side."
+    }
+    return "No ${board.map.name} ${match.side} lineups yet."
 }
 
 private fun connectionLabel(connected: Boolean, allowed: Boolean): String {
