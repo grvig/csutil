@@ -1,0 +1,166 @@
+{
+  "map": "de_fake",
+  "name": "Fake map",
+  "sides": {
+    "T": {
+      "spawnTarget": "Fake window",
+      "spawnSource": "Made up",
+      "spawns": [
+        {
+          "number": 1,
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "priority": 0
+        },
+        {
+          "number": 2,
+          "x": 100,
+          "y": 0,
+          "z": 0,
+          "yaw": 60,
+          "priority": 0
+        },
+        {
+          "number": 3,
+          "x": 200,
+          "y": 0,
+          "z": 0,
+          "yaw": 120,
+          "priority": 0
+        },
+        {
+          "number": 4,
+          "x": 0,
+          "y": -100,
+          "z": 0,
+          "yaw": 180,
+          "priority": 1
+        },
+        {
+          "number": 5,
+          "x": 100,
+          "y": -100,
+          "z": 0,
+          "yaw": 240,
+          "priority": 1
+        },
+        {
+          "number": 6,
+          "x": 200,
+          "y": -100,
+          "z": 0,
+          "yaw": 300,
+          "priority": 1
+        }
+      ]
+    }
+  },
+  "lineups": [
+    {
+      "id": "fake-window-1",
+      "map": "de_fake",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Fake window",
+      "spawn": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false
+    },
+    {
+      "id": "fake-window-2",
+      "map": "de_fake",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Fake window",
+      "spawn": 2,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "run jump",
+      "click": "both",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false
+    },
+    {
+      "id": "fake-stairs-1",
+      "map": "de_fake",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Fake stairs",
+      "spawn": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "stand",
+      "click": "right",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false
+    },
+    {
+      "id": "fake-jungle",
+      "map": "de_fake",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Fake jungle",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "crouch",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false
+    }
+  ]
+}
