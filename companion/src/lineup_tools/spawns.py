@@ -1,0 +1,106 @@
+"""Reads a map's spawn points from the local CS2 install into its map.json.
+
+python -m lineup_tools.spawns de_mirage T --target Window
+"""
+
+import argparse
+import io
+import json
+import struct
+from pathlib import Path
+from typing import Any
+
+import keyvalues3
+import vpk
+
+from cs2_companion.steam import find_cs2, steam_path
+from lineup_tools.validate import LINEUPS
+
+ENTITY_FILE = "maps/{map}/entities/default_ents.vents_c"
+SPAWN_CLASS = {"T": "info_player_terrorist", "CT": "info_player_counterterrorist"}
+
+
+def data_block(resource: bytes) -> bytes:
+    """Finds the DATA block inside a compiled Source 2 resource."""
+    table, count = struct.unpack_from("<II", resource, 8)
+    for index in range(count):
+        entry = 8 + table + index * 12
+        name = resource[entry : entry + 4]
+        offset, size = struct.unpack_from("<II", resource, entry + 4)
+        if name == b"DATA":
+            start = entry + 4 + offset
+            return resource[start : start + size]
+    raise ValueError("The file has no DATA block")
+
+
+def read_entities(package: Path, map_name: str) -> list[dict[str, Any]]:
+    with vpk.open(str(package))[ENTITY_FILE.format(map=map_name)] as file:
+        block = data_block(file.read())
+    lump = keyvalues3.read(io.BytesIO(block)).value
+    return [entity["keyValues3Data"]["values"] for entity in lump["m_entityKeyValues"]]
+
+
+def list_spawns(entities: list[dict[str, Any]], side: str) -> list[dict[str, Any]]:
+    """Numbers the spawns by priority, then top to bottom, then left to right."""
+    spawns = []
+    for entity in entities:
+        if entity.get("classname") != SPAWN_CLASS[side] or not entity["enabled"]:
+            continue
+        x, y, z = entity["origin"]
+        spawns.append(
+            {
+                "x": x,
+                "y": y,
+                "z": z,
+                "yaw": entity["angles"][1],
+                "priority": entity["priority"],
+            }
+        )
+    spawns.sort(key=lambda spawn: (spawn["priority"], -spawn["y"], spawn["x"]))
+    return [{"number": number} | spawn for number, spawn in enumerate(spawns, 1)]
+
+
+def build_id(cs2_folder: Path) -> str:
+    """Returns the installed CS2 build, so the source can be traced."""
+    manifest = cs2_folder.parents[1] / "appmanifest_730.acf"
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        if '"buildid"' in line:
+            return line.split('"')[3]
+    return "unknown"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="lineup_tools.spawns")
+    parser.add_argument("map", help="such as de_mirage")
+    parser.add_argument("side", choices=["T", "CT"])
+    parser.add_argument("--target", required=True, help="target shown for a spawn")
+    args = parser.parse_args()
+
+    cs2_folder = find_cs2(steam_path())
+    if cs2_folder is None:
+        parser.error("CS2 was not found")
+    package = cs2_folder / f"game/csgo/maps/{args.map}.vpk"
+    spawns = list_spawns(read_entities(package, args.map), args.side)
+
+    short_name = args.map.split("_", 1)[1]
+    path = LINEUPS / short_name / "map.json"
+    if path.is_file():
+        data = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        data = {"map": args.map, "name": short_name.title(), "sides": {}, "lineups": []}
+    entity_file = ENTITY_FILE.format(map=args.map)
+    data["sides"][args.side] = {
+        "spawnTarget": args.target,
+        "spawnSource": (
+            f"Enabled {SPAWN_CLASS[args.side]} entities in {entity_file} "
+            f"from {args.map}.vpk, CS2 build {build_id(cs2_folder)}"
+        ),
+        "spawns": spawns,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"Saved {len(spawns)} spawns to {path}")
+
+
+if __name__ == "__main__":
+    main()
