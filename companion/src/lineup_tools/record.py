@@ -2,17 +2,22 @@
 
 Every lineup is saved as unverified. Set "verified" to true by hand once it has been
 tested in the game. See lineups/README.md for an example.
+
+Without --getpos or --aim, they are taken from a CS2 running on a local server.
 """
 
 import argparse
 import json
 import math
 import re
+import tempfile
 from pathlib import Path
 from typing import Any
 
 from PIL import Image
 
+from lineup_tools.capture import capture
+from lineup_tools.game import Game, NotOffline
 from lineup_tools.validate import LINEUPS, check_all
 
 NUMBER = r"(-?\d+(?:\.\d+)?)"
@@ -73,14 +78,27 @@ def add_lineup(folder: Path, lineup: dict[str, Any], stand: Path, aim: Path) -> 
         print(f"{distance:.0f} units from spawn {lineup['spawn']}")
 
 
+def read_game(getpos: str | None, aim: Path | None, folder: Path) -> tuple[str, Path]:
+    """Fills in whatever was not given from the running game."""
+    if getpos is not None and aim is not None:
+        return getpos, aim
+    with Game() as game:
+        if getpos is None:
+            getpos = game.run("getpos")
+        if aim is None:
+            aim = folder / "aim.png"
+            capture().save(aim)
+    return getpos, aim
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="lineup_tools.record")
     parser.add_argument("map", help="such as de_mirage")
     parser.add_argument("side", choices=["T", "CT"])
     parser.add_argument("target", help="where it lands, such as Window")
-    parser.add_argument("--getpos", required=True, help="the line CS2 printed")
+    parser.add_argument("--getpos", help="the line CS2 printed")
     parser.add_argument("--stand", type=Path, required=True, help="screenshot")
-    parser.add_argument("--aim", type=Path, required=True, help="screenshot")
+    parser.add_argument("--aim", type=Path, help="screenshot")
     parser.add_argument("--throw", required=True)
     parser.add_argument("--click", default="left")
     parser.add_argument("--text", required=True, help="short instructions")
@@ -90,27 +108,32 @@ def main() -> None:
     parser.add_argument("--id", help="needed when two lineups share a target")
     args = parser.parse_args()
 
-    position, angle = parse_getpos(args.getpos)
-    lineup = {
-        "id": args.id or make_id(args.map, args.side, args.target, args.spawn),
-        "map": args.map,
-        "side": args.side,
-        "grenade": args.grenade,
-        "target": args.target,
-        "spawn": args.spawn,
-        "position": position,
-        "angle": angle,
-        "throw": args.throw,
-        "click": args.click,
-        "instructions": args.text,
-        "images": {},
-        "source": args.source,
-        "verified": False,
-    }
-    add_lineup(LINEUPS / args.map.split("_", 1)[1], lineup, args.stand, args.aim)
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            getpos, aim = read_game(args.getpos, args.aim, Path(folder))
+        except (NotOffline, OSError) as error:
+            parser.exit(1, f"{error}\n")
+        position, angle = parse_getpos(getpos)
+        lineup = {
+            "id": args.id or make_id(args.map, args.side, args.target, args.spawn),
+            "map": args.map,
+            "side": args.side,
+            "grenade": args.grenade,
+            "target": args.target,
+            "spawn": args.spawn,
+            "position": position,
+            "angle": angle,
+            "throw": args.throw,
+            "click": args.click,
+            "instructions": args.text,
+            "images": {},
+            "source": args.source,
+            "verified": False,
+        }
+        add_lineup(LINEUPS / args.map.split("_", 1)[1], lineup, args.stand, aim)
     print(f"Saved {lineup['id']} as unverified")
-    for error in check_all(LINEUPS):
-        print(error)
+    for mistake in check_all(LINEUPS):
+        print(mistake)
 
 
 if __name__ == "__main__":

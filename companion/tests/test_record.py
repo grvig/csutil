@@ -1,11 +1,12 @@
 import json
 import shutil
 from pathlib import Path
+from typing import Self
 
 import pytest
 from PIL import Image
 
-from lineup_tools.record import add_lineup, make_id, parse_getpos
+from lineup_tools.record import add_lineup, make_id, parse_getpos, read_game
 from lineup_tools.validate import LINEUPS, check_all
 from tests.test_validate import fake_map
 
@@ -41,3 +42,31 @@ def test_saved_lineup_is_valid_and_replaces_the_old_one(tmp_path: Path) -> None:
     assert check_all(tmp_path) == []
     with Image.open(folder / saved["lineups"][0]["images"]["aim"]) as image:
         assert image.size == (1280, 720)
+
+
+class FakeGame:
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *error: object) -> None:
+        pass
+
+    def run(self, *commands: str) -> str:
+        assert commands == ("getpos",)
+        return "setpos 1 2 3;setang 4 5 0\n"
+
+
+def test_missing_parts_come_from_the_game(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr("lineup_tools.record.Game", FakeGame)
+    picture = Image.new("RGB", (1280, 720))
+    monkeypatch.setattr("lineup_tools.record.capture", lambda: picture)
+    getpos, aim = read_game(None, None, tmp_path)
+    assert parse_getpos(getpos) == ([1, 2, 3], [4, 5])
+    assert aim.is_file()
+
+
+def test_given_parts_do_not_need_the_game(tmp_path: Path) -> None:
+    aim = tmp_path / "mine.png"
+    assert read_game("setpos 1 2 3;setang 4 5 0", aim, tmp_path)[1] == aim
