@@ -1,6 +1,7 @@
 """Checks every map in lineups/. Run it after each edit."""
 
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -8,6 +9,16 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 LINEUPS = Path(__file__).parents[3] / "lineups"
+
+
+def check_spawn(lineup: dict[str, Any], spawns: list[dict[str, Any]]) -> list[str]:
+    if lineup["spawn"] not in [spawn["number"] for spawn in spawns]:
+        return [f"{lineup['id']}: spawn {lineup['spawn']} does not exist"]
+    x, y, _ = lineup["position"]
+    nearest = min(spawns, key=lambda spawn: math.hypot(x - spawn["x"], y - spawn["y"]))
+    if nearest["number"] != lineup["spawn"]:
+        return [f"{lineup['id']}: position is closer to spawn {nearest['number']}"]
+    return []
 
 
 def check_map(folder: Path, schema: dict[str, Any]) -> list[str]:
@@ -23,12 +34,11 @@ def check_map(folder: Path, schema: dict[str, Any]) -> list[str]:
     if errors:
         return errors
 
-    spawns = {}
-    for side, details in data["sides"].items():
+    sides = data["sides"]
+    for side, details in sides.items():
         numbers = [spawn["number"] for spawn in details["spawns"]]
         if len(numbers) != len(set(numbers)):
             errors.append(f"side {side}: a spawn number is used twice")
-        spawns[side] = numbers
 
     ids = set()
     used_images = set()
@@ -39,11 +49,10 @@ def check_map(folder: Path, schema: dict[str, Any]) -> list[str]:
         ids.add(name)
         if lineup["map"] != data["map"]:
             errors.append(f"{name}: map should be {data['map']}")
-        if lineup["side"] not in spawns:
+        if lineup["side"] not in sides:
             errors.append(f"{name}: side {lineup['side']} is not in sides")
         elif lineup["spawn"] is not None:
-            if lineup["spawn"] not in spawns[lineup["side"]]:
-                errors.append(f"{name}: spawn {lineup['spawn']} does not exist")
+            errors += check_spawn(lineup, sides[lineup["side"]]["spawns"])
         for image in lineup["images"].values():
             used_images.add(image)
             if not (folder / image).is_file():

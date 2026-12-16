@@ -75,6 +75,16 @@ def test_reports_mistakes(
     assert expected in "\n".join(check_all(lineups))
 
 
+def test_reports_a_position_at_another_spawn(lineups: Path) -> None:
+    data = fake_map(position=[90, 2, 3])
+    [spawn] = data["sides"]["T"]["spawns"]
+    data["sides"]["T"]["spawns"].append(spawn | {"number": 2, "x": 100})
+    save(lineups, data)
+    assert check_all(lineups) == [
+        "fake: fake-t-window-spawn-1: position is closer to spawn 2"
+    ]
+
+
 def test_reports_repeats_and_unused_images(lineups: Path) -> None:
     data = fake_map()
     data["lineups"] *= 2
