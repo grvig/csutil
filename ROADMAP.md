@@ -36,7 +36,9 @@ Lineup data
 - [x] Documented schema and validator
 - [x] Mirage T spawns taken from the game files
 - [x] Recording tool for getpos output and screenshots
-- [ ] Real GSI payloads saved as fixtures
+- [x] Real GSI payloads saved as fixtures
+- [x] Scripted throws and aim search on an offline server
+- [ ] Spawns CS2 really uses counted in the game
 - [ ] Window smoke recorded and verified for each T spawn
 - [ ] Other Mirage T smokes recorded and verified
 

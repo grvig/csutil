@@ -54,22 +54,56 @@ that a lineup exists and is credited in `source`, but nothing is copied from it.
 
 ## Recording a lineup
 
-Record on a local offline server with CS2 started with `-insecure`, and take that
-launch option away afterwards.
-
-1. Stand at the lineup and aim. Type `getpos` in the console and copy the line.
-2. Take one screenshot of where to stand and one of the crosshair.
-3. Save both from the `companion` folder:
+Record on a local offline server only. Close CS2 and start it from PowerShell, so
+the options last for this one launch:
 
 ```powershell
-.venv\Scripts\python -m lineup_tools.record de_mirage T Window --spawn SPAWN --getpos "GETPOS LINE" --stand STAND.png --aim AIM.png --throw jump --text "SHORT INSTRUCTIONS"
+& "${env:ProgramFiles(x86)}\Steam\steam.exe" -applaunch 730 -insecure -netconport 29000
 ```
+
+If you put `-insecure` in the Steam launch options instead, take it out afterwards.
+The tools below type into the console through that port. They refuse to run when CS2
+was started without `-insecure` or is not on a local server.
+
+1. Start a practice match on the map with cheats on.
+2. Take a screenshot of where to stand.
+3. Stand at the lineup, aim, and run this from the `companion` folder. CS2 has to be
+   visible, because the aim picture is taken from its window:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.record de_mirage T Window --spawn SPAWN --stand STAND.png --throw jump --text "SHORT INSTRUCTIONS"
+```
+
+To use a `getpos` line and a screenshot you already have, add
+`--getpos "GETPOS LINE"` and `--aim AIM.png`.
 
 It is saved with `verified` set to `false`. Debug builds of the app show it marked
 as not verified, so it can be tested. Set `verified` to `true` after that.
+
+## Searching for an aim
+
+This throws from a spawn again and again, correcting the aim until the smoke lands
+within 40 units of a place. Then it aims slightly wrong on purpose, to show how
+forgiving the lineup is:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.aim de_mirage T --spawn SPAWN --land X Y --throw jump
+```
+
+The result is only a starting point. It still has to be thrown by hand, recorded and
+verified like any other lineup.
+
+## Spawns
 
 For a new map, read its spawns first:
 
 ```powershell
 .venv\Scripts\python -m lineup_tools.spawns de_mirage T --target Window
+```
+
+To see which spawns CS2 really uses, count them over many restarts with a full team
+of bots:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.count_spawns de_mirage T --rounds 50
 ```
