@@ -2,7 +2,13 @@ import math
 
 import pytest
 
-from lineup_tools.aim import distance, find_aim, turn, worst_miss
+from lineup_tools.aim import (
+    distance,
+    find_aim,
+    spawn_position,
+    turn,
+    worst_miss,
+)
 from lineup_tools.throw import Point, Throw
 
 SPAWN = (1216.0, -211.0, -144.0)
@@ -68,3 +74,9 @@ def test_angles_stay_in_the_range_getpos_uses() -> None:
     assert turn(190) == -170
     assert turn(-181) == 179
     assert turn(90) == 90
+
+
+def test_spawn_position_comes_from_the_map_data() -> None:
+    assert spawn_position("de_mirage", "T", 10) == (1296, -352, -144)
+    with pytest.raises(ValueError, match="99"):
+        spawn_position("de_mirage", "T", 99)

@@ -1,13 +1,24 @@
-"""Finds an aim by throwing, looking at where it landed and correcting."""
+"""Finds an aim by throwing, looking at where it landed and correcting.
 
+python -m lineup_tools.aim de_mirage T --spawn 7 --land X Y --throw jump
+
+Needs a map loaded on a local server, in a CS2 started with
+"-insecure -netconport 29000".
+"""
+
+import argparse
+import json
 import math
 from collections.abc import Callable
 from dataclasses import replace
 
-from lineup_tools.throw import Point, Throw
+from lineup_tools.game import Game, NotOffline
+from lineup_tools.throw import THROWS, Point, Throw, set_up, throw_smoke
+from lineup_tools.validate import LINEUPS
 
 FIRST_STEP = 2.0
 LARGEST_STEP = 8.0
+AIM_ERROR = 0.3
 STEEPEST = -88.0
 
 Thrower = Callable[[Throw], Point | None]
@@ -73,3 +84,61 @@ def worst_miss(
             return None
         misses.append(distance(landing, target))
     return max(misses)
+
+
+def spawn_position(map_name: str, side: str, number: int) -> Point:
+    path = LINEUPS / map_name.split("_", 1)[1] / "map.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for spawn in data["sides"][side]["spawns"]:
+        if spawn["number"] == number:
+            return spawn["x"], spawn["y"], spawn["z"]
+    raise ValueError(f"{map_name} has no {side} spawn {number}")
+
+
+def search(game: Game, args: argparse.Namespace) -> None:
+    def thrower(throw: Throw) -> Point | None:
+        landing = throw_smoke(game, throw)
+        print(f"  pitch {throw.pitch:.2f} yaw {throw.yaw:.2f} landed at {landing}")
+        return landing
+
+    target = (args.land[0], args.land[1])
+    position = spawn_position(args.map, args.side, args.spawn)
+    for pitch in args.pitch:
+        print(f"Starting at pitch {pitch}")
+        first = Throw(position, pitch, 0, args.throw)
+        found = find_aim(thrower, first, target, args.within)
+        if found is None:
+            print("  No aim found")
+            continue
+        miss = worst_miss(thrower, found, target, AIM_ERROR)
+        print(f"Found: setang {found.pitch} {found.yaw} 0")
+        if miss is None:
+            print("A slightly wrong aim loses the smoke")
+        else:
+            print(f"An aim {AIM_ERROR} degrees off misses by up to {miss:.0f} units")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="lineup_tools.aim")
+    parser.add_argument("map", help="such as de_mirage")
+    parser.add_argument("side", choices=["T", "CT"])
+    parser.add_argument("--spawn", type=int, required=True)
+    parser.add_argument(
+        "--land", type=float, nargs=2, required=True, metavar=("X", "Y")
+    )
+    parser.add_argument("--throw", choices=THROWS, default="jump")
+    parser.add_argument("--within", type=float, default=40, help="units")
+    parser.add_argument(
+        "--pitch", type=float, nargs="+", default=[-50, -65], help="first tries"
+    )
+    args = parser.parse_args()
+    try:
+        with Game() as game:
+            set_up(game)
+            search(game, args)
+    except (NotOffline, OSError) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()
