@@ -1,0 +1,60 @@
+from typing import Any, cast
+
+import pytest
+
+from lineup_tools import throw
+from lineup_tools.game import Game
+from lineup_tools.throw import Throw, throw_smoke
+
+LANDING = (
+    'L 12/16/2026 - 15:32:41: "me<0><[U:1:1]><TERRORIST>" '
+    "threw smokegrenade [-1190 -620 -166]\n"
+)
+
+
+class FakeGame:
+    """Keeps each group of commands that was sent together."""
+
+    def __init__(self, log: str = LANDING) -> None:
+        self.log = log
+        self.sent: list[tuple[str, ...]] = []
+
+    def run(self, *commands: str, wait: float = 0) -> str:
+        self.sent.append(commands)
+        return ""
+
+    def read(self, seconds: float) -> str:
+        return self.log
+
+
+def smoke(game: FakeGame, kind: str) -> Any:
+    return throw_smoke(cast(Game, game), Throw((1216, -211, -160), -60, -170.4, kind))
+
+
+def test_reads_the_landing_from_the_server_log() -> None:
+    game = FakeGame()
+    assert smoke(game, "stand") == (-1190, -620, -166)
+    assert ("setpos_exact 1216 -211 -160", "setang -60 -170.4 0") in game.sent
+
+
+def test_jump_and_release_are_sent_apart() -> None:
+    game = FakeGame()
+    smoke(game, "run jump")
+    start = game.sent.index(("+attack",))
+    assert game.sent[start:] == [
+        ("+attack",),
+        ("+forward",),
+        ("+jump",),
+        ("-attack",),
+        ("-jump", "-forward"),
+    ]
+
+
+def test_lost_smoke_is_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(throw, "FLIGHT_LIMIT", 0.01)
+    assert smoke(FakeGame(log="nothing here"), "jump") is None
+
+
+def test_refuses_a_throw_it_cannot_repeat() -> None:
+    with pytest.raises(ValueError, match="crouch"):
+        smoke(FakeGame(), "crouch")
