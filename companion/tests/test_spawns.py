@@ -2,8 +2,9 @@ import struct
 from typing import Any
 
 import pytest
+from keyvalues3 import binaryreader
 
-from lineup_tools.spawns import data_block, list_spawns
+from lineup_tools.spawns import add_new_types, data_block, list_spawns
 
 
 def entity(x: float, y: float, **changes: Any) -> dict[str, Any]:
@@ -43,3 +44,10 @@ def test_finds_the_data_block() -> None:
     assert data_block(resource) == b"abc"
     with pytest.raises(ValueError):
         data_block(header[:12] + struct.pack("<I", 0))
+
+
+def test_new_number_types_are_readable() -> None:
+    for _ in range(2):
+        add_new_types()
+        assert binaryreader._kv3_readers[binaryreader.BinaryType(26)](None) == 0
+        assert binaryreader._kv3_readers[binaryreader.BinaryType(27)](None) == 1

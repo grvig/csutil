@@ -4,6 +4,7 @@ python -m lineup_tools.spawns de_mirage T --target Window
 """
 
 import argparse
+import enum
 import io
 import json
 import struct
@@ -12,12 +13,28 @@ from typing import Any
 
 import keyvalues3
 import vpk
+from keyvalues3 import binaryreader
 
 from cs2_companion.steam import find_cs2, steam_path
 from lineup_tools.validate import LINEUPS
 
 ENTITY_FILE = "maps/{map}/entities/default_ents.vents_c"
 SPAWN_CLASS = {"T": "info_player_terrorist", "CT": "info_player_counterterrorist"}
+
+# CS2 now stores the unsigned numbers 0 and 1 as types of their own, which
+# keyvalues3 0.7 does not know yet.
+NEW_TYPES = {"uint32_zero": (26, 0), "uint32_one": (27, 1)}
+
+
+def add_new_types() -> None:
+    known = {member.name: member.value for member in binaryreader.BinaryType}
+    for name, (number, value) in NEW_TYPES.items():
+        if number in known.values():
+            continue
+        known[name] = number
+        binaryreader._kv3_readers[number] = lambda _, value=value: value
+    make_enum: Any = enum.IntEnum
+    binaryreader.BinaryType = make_enum("BinaryType", known)
 
 
 def data_block(resource: bytes) -> bytes:
@@ -36,6 +53,7 @@ def data_block(resource: bytes) -> bytes:
 def read_entities(package: Path, map_name: str) -> list[dict[str, Any]]:
     with vpk.open(str(package))[ENTITY_FILE.format(map=map_name)] as file:
         block = data_block(file.read())
+    add_new_types()
     lump = keyvalues3.read(io.BytesIO(block)).value
     return [entity["keyValues3Data"]["values"] for entity in lump["m_entityKeyValues"]]
 
