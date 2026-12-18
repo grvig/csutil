@@ -2,13 +2,23 @@
 
 A guide tells us which lineups exist. It is only a list to test: every lineup is
 thrown, photographed and described again by us, and the guide is credited.
+
+python -m lineup_tools.guides de_mirage
+
+lists what the subscribed Workshop guides have for a map.
 """
 
+import argparse
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import keyvalues3
+
+from cs2_companion.steam import find_cs2, steam_path
+
+WORKSHOP = "workshop/content/730"
 
 Point = tuple[float, float, float]
 
@@ -46,7 +56,7 @@ def read_throw(how: str) -> str | None:
     walk = "walk" in words
     if "run" in words or "later than" in words or (jump and (crouch or walk)):
         return None
-    if "w + " in words:
+    if re.search(r"\bw \+", words):
         if jump:
             return "run jump"
         return "run"
@@ -109,3 +119,42 @@ def read_guide(path: Path) -> tuple[str, list[GuideLineup]]:
             )
         )
     return data["MapName"], lineups
+
+
+def find_guides(cs2_folder: Path, map_name: str) -> dict[str, list[GuideLineup]]:
+    """Returns the lineups of each subscribed guide for the map, by Workshop id."""
+    guides = {}
+    for path in sorted((cs2_folder.parents[1] / WORKSHOP).glob("*/*.txt")):
+        if "MapAnnotationNode" not in path.read_text(encoding="utf-8"):
+            continue
+        guide_map, lineups = read_guide(path)
+        if guide_map == map_name:
+            guides[path.parent.name] = lineups
+    return guides
+
+
+def describe(lineup: GuideLineup) -> str:
+    x, y, z = lineup.position
+    throw = read_throw(lineup.how) or "by hand"
+    return (
+        f"{lineup.grenade:8} {throw:9} {lineup.title or 'No title'}\n"
+        f"    setpos_exact {x:.2f} {y:.2f} {z:.2f};"
+        f"setang {lineup.pitch:.2f} {lineup.yaw:.2f} 0"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="lineup_tools.guides")
+    parser.add_argument("map", help="such as de_mirage")
+    args = parser.parse_args()
+    cs2_folder = find_cs2(steam_path())
+    if cs2_folder is None:
+        parser.error("CS2 was not found")
+    for guide, lineups in find_guides(cs2_folder, args.map).items():
+        print(f"Workshop guide {guide}, {len(lineups)} lineups")
+        for lineup in lineups:
+            print(describe(lineup))
+
+
+if __name__ == "__main__":
+    main()

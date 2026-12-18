@@ -2,7 +2,13 @@ from pathlib import Path
 
 import pytest
 
-from lineup_tools.guides import read_click, read_guide, read_throw
+from lineup_tools.guides import (
+    describe,
+    find_guides,
+    read_click,
+    read_guide,
+    read_throw,
+)
 
 HEADER = (
     "<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} "
@@ -63,6 +69,7 @@ def test_joins_the_parts_of_a_lineup(guide: Path) -> None:
         ("Aim at the roof, Left Click + Jumpthrow", "jump", "left"),
         ("W + Left Click + Jumpthrow", "run jump", "left"),
         ("W + Left Click", "run", "left"),
+        ("Left Click throw + Jumpthrow", "jump", "left"),
         ("Aim here, crouch + Left Click", "crouch", "left"),
         ("Middle Click + Jumpthrow", "jump", "both"),
         ("Run until you reach the shadow, Left Click + Jumpthrow", None, "left"),
@@ -74,3 +81,20 @@ def test_joins_the_parts_of_a_lineup(guide: Path) -> None:
 def test_reads_how_it_is_thrown(how: str, throw: str | None, click: str | None) -> None:
     assert read_throw(how) == throw
     assert read_click(how) == click
+
+
+def test_finds_the_guides_for_a_map(tmp_path: Path, guide: Path) -> None:
+    steamapps = tmp_path / "steamapps"
+    for name in ("111", "222"):
+        (steamapps / "workshop/content/730" / name).mkdir(parents=True)
+    guide.rename(steamapps / "workshop/content/730/111/fake.txt")
+    other = steamapps / "workshop/content/730/222/publish_data.txt"
+    other.write_text("not a guide", encoding="utf-8")
+
+    cs2_folder = steamapps / "common" / "CS2"
+    [(name, [lineup])] = find_guides(cs2_folder, "de_fake").items()
+    assert name == "111"
+    assert describe(lineup).endswith(
+        "setpos_exact 0.50 -20.00 30.00;setang -12.50 170.00 0"
+    )
+    assert find_guides(cs2_folder, "de_other") == {}
