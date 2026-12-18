@@ -20,7 +20,7 @@
       "required": ["spawnTarget", "spawnSource", "spawns"],
       "additionalProperties": false,
       "properties": {
-        "spawnTarget": { "type": "string", "minLength": 1 },
+        "spawnTarget": { "type": ["string", "null"], "minLength": 1 },
         "spawnSource": { "type": "string", "minLength": 1 },
         "spawns": { "type": "array", "items": { "$ref": "#/$defs/spawn" } }
       }

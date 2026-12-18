@@ -23,7 +23,7 @@ Each side has:
 
 | Field | Meaning |
 | --- | --- |
-| `spawnTarget` | Target shown when a spawn is tapped, such as `Window` |
+| `spawnTarget` | Target shown when a spawn is tapped, such as `Window`. With `null` the app opens on the list of lineups instead of the spawn picture. |
 | `spawnSource` | How the spawns were confirmed |
 | `spawns` | `number`, `x`, `y`, `z`, `yaw` and `priority` for each spawn |
 

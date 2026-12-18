@@ -73,7 +73,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="lineup_tools.spawns")
     parser.add_argument("map", help="such as de_mirage")
     parser.add_argument("side", choices=["T", "CT"])
-    parser.add_argument("--target", required=True, help="target shown for a spawn")
+    parser.add_argument("--target", help="target shown for a spawn")
     args = parser.parse_args()
 
     cs2_folder = find_cs2(steam_path())
@@ -84,13 +84,16 @@ def main() -> None:
 
     short_name = args.map.split("_", 1)[1]
     path = LINEUPS / short_name / "map.json"
+    target = args.target
     if path.is_file():
         data = json.loads(path.read_text(encoding="utf-8"))
     else:
         data = {"map": args.map, "name": short_name.title(), "sides": {}, "lineups": []}
+    if target is None and args.side in data["sides"]:
+        target = data["sides"][args.side]["spawnTarget"]
     entity_file = ENTITY_FILE.format(map=args.map)
     data["sides"][args.side] = {
-        "spawnTarget": args.target,
+        "spawnTarget": target,
         "spawnSource": (
             f"Enabled {SPAWN_CLASS[args.side]} entities in {entity_file} "
             f"from {args.map}.vpk, CS2 build {build_id(cs2_folder)}"

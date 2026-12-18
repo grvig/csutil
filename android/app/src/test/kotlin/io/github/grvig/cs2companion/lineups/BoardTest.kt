@@ -22,6 +22,12 @@ class BoardTest {
     }
 
     @Test
+    fun leavesOutSidesWithOnlySpawnData() {
+        val onlySpawns = MapData("de_four", "Four", mapOf("T" to SideData(null, emptyList())), emptyList())
+        assertEquals(emptyList<Board>(), allBoards(listOf(onlySpawns)))
+    }
+
+    @Test
     fun hasNothingForOtherMapsAndSides() {
         assertNull(boardFor(MatchState("de_three", side = "T"), boards))
         assertNull(boardFor(MatchState("de_one", side = "CT"), boards))

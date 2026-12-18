@@ -53,6 +53,13 @@ def test_accepts_a_complete_map(lineups: Path) -> None:
     assert check_all(lineups) == []
 
 
+def test_accepts_a_side_without_a_spawn_target(lineups: Path) -> None:
+    data = fake_map()
+    data["sides"]["T"]["spawnTarget"] = None
+    save(lineups, data)
+    assert check_all(lineups) == []
+
+
 @pytest.mark.parametrize(
     ("changes", "expected"),
     [

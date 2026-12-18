@@ -3,10 +3,18 @@ package io.github.grvig.cs2companion.lineups
 import io.github.grvig.cs2companion.live.MatchState
 
 /** One side of one map, which is what the screen shows. */
-data class Board(val map: MapData, val side: String)
+data class Board(val map: MapData, val side: String) {
+    val sideData: SideData
+        get() = map.sides.getValue(side)
 
+    val lineups: List<Lineup>
+        get() = map.lineups.filter { it.side == side }
+}
+
+/** Sides that only have spawn data so far are left out. */
 fun allBoards(maps: List<MapData>): List<Board> =
     maps.flatMap { map -> map.sides.keys.map { Board(map, it) } }
+        .filter { it.sideData.spawnTarget != null || it.lineups.isNotEmpty() }
 
 /**
  * The board for the running match, or the first one for browsing while there is no

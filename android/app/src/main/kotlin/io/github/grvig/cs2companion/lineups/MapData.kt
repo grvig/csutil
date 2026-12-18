@@ -14,8 +14,9 @@ data class MapData(
     val lineups: List<Lineup>,
 )
 
+/** Without a spawn target, the side opens on its list of lineups. */
 @Serializable
-data class SideData(val spawnTarget: String, val spawns: List<Spawn>)
+data class SideData(val spawnTarget: String?, val spawns: List<Spawn>)
 
 @Serializable
 data class Spawn(

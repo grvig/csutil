@@ -75,7 +75,7 @@ private fun BoardContent(
 ) {
     if (selection == Selection()) {
         SpawnPicture(
-            board.map.sides.getValue(board.side).spawns,
+            board.sideData.spawns,
             onPick = { onSelect(board.map.selectSpawn(board.side, it)) },
             modifier = modifier.fillMaxSize(),
         )
@@ -103,8 +103,7 @@ private fun BoardContent(
 }
 
 private fun selectionTitle(board: Board, selection: Selection): String {
-    val spawnTarget = board.map.sides.getValue(board.side).spawnTarget
-    val target = selection.lineup?.target ?: spawnTarget
+    val target = selection.lineup?.target ?: board.sideData.spawnTarget.orEmpty()
     val fromSpawn = selection.lineup == null || selection.lineup.spawn != null
     if (fromSpawn) {
         return "$target, spawn ${selection.spawn}"
