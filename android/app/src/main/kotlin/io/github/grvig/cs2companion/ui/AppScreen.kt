@@ -85,6 +85,8 @@ fun AppScreen(viewModel: MainViewModel) {
         ConnectionDialog(
             saved = saved,
             found = found,
+            options = options,
+            onOptions = viewModel.optionStore::save,
             onUse = {
                 link.use(it)
                 showConnection = false

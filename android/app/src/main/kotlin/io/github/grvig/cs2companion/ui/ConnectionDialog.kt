@@ -2,13 +2,16 @@ package io.github.grvig.cs2companion.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,10 +19,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.grvig.cs2companion.Options
 import io.github.grvig.cs2companion.live.Laptop
 import io.github.grvig.cs2companion.live.SavedLaptop
 import io.github.grvig.cs2companion.live.parseAddress
@@ -28,6 +34,8 @@ import io.github.grvig.cs2companion.live.parseAddress
 fun ConnectionDialog(
     saved: SavedLaptop?,
     found: List<Laptop>,
+    options: Options,
+    onOptions: (Options) -> Unit,
     onUse: (SavedLaptop) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -70,6 +78,11 @@ fun ConnectionDialog(
                     keyboardActions = KeyboardActions(onGo = { connect() }),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                OptionSwitch(
+                    "Hide lineups for grenades I don't have",
+                    checked = options.hideMissing,
+                    onChange = { onOptions(options.copy(hideMissing = it)) },
+                )
             }
         },
         confirmButton = {
@@ -82,4 +95,19 @@ fun ConnectionDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
+}
+
+@Composable
+private fun OptionSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f))
+        Switch(checked, onCheckedChange = null)
+    }
 }
