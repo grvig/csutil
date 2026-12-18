@@ -4,7 +4,7 @@
   "sides": {
     "T": {
       "spawnTarget": "Window",
-      "spawnSource": "Enabled info_player_terrorist entities in maps/de_mirage/entities/default_ents.vents_c from de_mirage.vpk, CS2 build 27215354",
+      "spawnSource": "Enabled info_player_terrorist entities in maps/de_mirage/entities/default_ents.vents_c from de_mirage.vpk, CS2 build 27459479",
       "spawns": [
         {
           "number": 1,
@@ -140,6 +140,140 @@
           "y": -304.0,
           "z": -144.0,
           "yaw": 227.0,
+          "priority": 1
+        }
+      ]
+    },
+    "CT": {
+      "spawnTarget": null,
+      "spawnSource": "Enabled info_player_counterterrorist entities in maps/de_mirage/entities/default_ents.vents_c from de_mirage.vpk, CS2 build 27459479",
+      "spawns": [
+        {
+          "number": 1,
+          "x": -1776.0,
+          "y": -1800.0,
+          "z": -240.0,
+          "yaw": 36.0,
+          "priority": 0
+        },
+        {
+          "number": 2,
+          "x": -1656.0,
+          "y": -1800.0,
+          "z": -240.0,
+          "yaw": 94.0,
+          "priority": 0
+        },
+        {
+          "number": 3,
+          "x": -1720.0,
+          "y": -1896.0,
+          "z": -240.0,
+          "yaw": 50.0,
+          "priority": 0
+        },
+        {
+          "number": 4,
+          "x": -1776.0,
+          "y": -1976.0,
+          "z": -240.0,
+          "yaw": 331.0,
+          "priority": 0
+        },
+        {
+          "number": 5,
+          "x": -1656.0,
+          "y": -1976.0,
+          "z": -240.0,
+          "yaw": 299.0,
+          "priority": 0
+        },
+        {
+          "number": 6,
+          "x": -1598.0,
+          "y": -1732.0,
+          "z": -240.0,
+          "yaw": 106.0,
+          "priority": 1
+        },
+        {
+          "number": 7,
+          "x": -1552.0,
+          "y": -1808.0,
+          "z": -240.0,
+          "yaw": 116.0,
+          "priority": 1
+        },
+        {
+          "number": 8,
+          "x": -1976.0,
+          "y": -1812.0,
+          "z": -272.0,
+          "yaw": 0.0,
+          "priority": 1
+        },
+        {
+          "number": 9,
+          "x": -1902.0,
+          "y": -1816.0,
+          "z": -240.0,
+          "yaw": 0.0,
+          "priority": 1
+        },
+        {
+          "number": 10,
+          "x": -1608.0,
+          "y": -1888.0,
+          "z": -240.0,
+          "yaw": 306.0,
+          "priority": 1
+        },
+        {
+          "number": 11,
+          "x": -1830.0,
+          "y": -1896.0,
+          "z": -240.0,
+          "yaw": 0.0,
+          "priority": 1
+        },
+        {
+          "number": 12,
+          "x": -1957.0,
+          "y": -1898.0,
+          "z": -262.0,
+          "yaw": 0.0,
+          "priority": 1
+        },
+        {
+          "number": 13,
+          "x": -1552.0,
+          "y": -1968.0,
+          "z": -240.0,
+          "yaw": 288.0,
+          "priority": 1
+        },
+        {
+          "number": 14,
+          "x": -1902.0,
+          "y": -1976.0,
+          "z": -240.0,
+          "yaw": 0.0,
+          "priority": 1
+        },
+        {
+          "number": 15,
+          "x": -1972.0,
+          "y": -1988.0,
+          "z": -264.0,
+          "yaw": 0.0,
+          "priority": 1
+        },
+        {
+          "number": 16,
+          "x": -1632.0,
+          "y": -2072.0,
+          "z": -240.0,
+          "yaw": 270.0,
           "priority": 1
         }
       ]
