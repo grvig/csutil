@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.Selection
-import io.github.grvig.cs2companion.lineups.otherLineups
+import io.github.grvig.cs2companion.lineups.besides
 import io.github.grvig.cs2companion.lineups.selectSpawn
 
 /**
@@ -34,18 +34,23 @@ import io.github.grvig.cs2companion.lineups.selectSpawn
  * with the others along the edge.
  */
 @Composable
-fun BoardView(board: Board, selection: Selection, onSelect: (Selection) -> Unit) {
+fun BoardView(
+    board: Board,
+    lineups: List<Lineup>,
+    selection: Selection,
+    onSelect: (Selection) -> Unit,
+) {
     val showsList = selection == Selection() && board.sideData.spawnTarget == null
     var others = emptyList<Lineup>()
     if (!showsList) {
-        others = board.map.otherLineups(board.side, selection)
+        others = lineups.besides(selection)
     }
     val pick = { lineup: Lineup -> onSelect(selection.copy(lineup = lineup)) }
     BackHandler(enabled = selection != Selection()) { onSelect(Selection()) }
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
-                BoardContent(board, selection, onSelect, Modifier.weight(1f))
+                BoardContent(board, lineups, selection, onSelect, Modifier.weight(1f))
                 if (others.isNotEmpty()) {
                     Column(
                         Modifier.width(150.dp).verticalScroll(rememberScrollState()),
@@ -59,7 +64,7 @@ fun BoardView(board: Board, selection: Selection, onSelect: (Selection) -> Unit)
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                BoardContent(board, selection, onSelect, Modifier.weight(1f))
+                BoardContent(board, lineups, selection, onSelect, Modifier.weight(1f))
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     Arrangement.spacedBy(8.dp),
@@ -76,6 +81,7 @@ fun BoardView(board: Board, selection: Selection, onSelect: (Selection) -> Unit)
 @Composable
 private fun BoardContent(
     board: Board,
+    lineups: List<Lineup>,
     selection: Selection,
     onSelect: (Selection) -> Unit,
     modifier: Modifier,
@@ -90,7 +96,7 @@ private fun BoardContent(
             )
         } else {
             LineupList(
-                board.lineups,
+                lineups,
                 onPick = { onSelect(Selection(it.spawn, it)) },
                 modifier = modifier.fillMaxSize(),
             )

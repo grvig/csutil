@@ -33,6 +33,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.grvig.cs2companion.MainViewModel
 import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.boardFor
+import io.github.grvig.cs2companion.lineups.carriedIn
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
 
@@ -41,6 +42,7 @@ fun AppScreen(viewModel: MainViewModel) {
     val link = viewModel.link
     val match by link.match.collectAsStateWithLifecycle()
     val connected by link.connected.collectAsStateWithLifecycle()
+    val options by viewModel.optionStore.options.collectAsStateWithLifecycle()
     var showConnection by rememberSaveable { mutableStateOf(false) }
     val view = LocalView.current
     val context = LocalContext.current
@@ -70,7 +72,11 @@ fun AppScreen(viewModel: MainViewModel) {
         if (board == null) {
             Message(nothingToShow(match, viewModel.boards))
         } else {
-            BoardView(board, viewModel.selection, viewModel::select)
+            var lineups = board.lineups
+            if (options.hideMissing && viewModel.pickedBoard == null) {
+                lineups = lineups.carriedIn(match)
+            }
+            BoardView(board, lineups, viewModel.selection, viewModel::select)
         }
     }
     if (showConnection) {

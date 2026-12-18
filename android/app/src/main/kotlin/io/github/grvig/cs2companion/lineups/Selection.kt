@@ -23,8 +23,8 @@ fun MapData.selectSpawn(side: String, spawn: Int): Selection {
 }
 
 /** Lineups one tap away: those thrown from anywhere, and from the tapped spawn. */
-fun MapData.otherLineups(side: String, selection: Selection): List<Lineup> =
-    lineups.filter {
+fun List<Lineup>.besides(selection: Selection): List<Lineup> =
+    filter {
         val reachable = it.spawn == null || it.spawn == selection.spawn
-        it.side == side && reachable && it.id != selection.lineup?.id
+        reachable && it.id != selection.lineup?.id
     }

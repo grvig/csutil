@@ -41,9 +41,24 @@ class LineupsTest {
 
     @Test
     fun otherLineupsMustBeReachable() {
-        assertEquals(listOf("jungle"), map.otherLineups("T", Selection()).map { it.id })
-        val fromSpawn = map.otherLineups("T", map.selectSpawn("T", 1))
+        assertEquals(listOf("jungle"), map.lineups.besides(Selection()).map { it.id })
+        val fromSpawn = map.lineups.besides(map.selectSpawn("T", 1))
         assertEquals(listOf("stairs-1", "jungle"), fromSpawn.map { it.id })
+    }
+
+    @Test
+    fun hidesGrenadesNotCarriedOnceTheRoundIsLive() {
+        val smoke = mapOf("smoke" to 1)
+        assertEquals(map.lineups, map.lineups.carriedIn(freeze))
+        assertEquals(map.lineups, map.lineups.carriedIn(MatchState()))
+        assertEquals(map.lineups, map.lineups.carriedIn(live.copy(grenades = smoke)))
+        assertEquals(emptyList<Lineup>(), map.lineups.carriedIn(live))
+    }
+
+    @Test
+    fun favouritesComeFirst() {
+        val sorted = map.lineups.favouritesFirst(setOf("jungle"))
+        assertEquals(listOf("jungle", "window-1", "stairs-1"), sorted.map { it.id })
     }
 
     @Test

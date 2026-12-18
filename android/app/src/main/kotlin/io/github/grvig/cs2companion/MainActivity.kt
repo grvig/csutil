@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 /** Keeps the connection and the chosen lineup when the phone is rotated. */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     val link = LaptopLink(application)
+    val optionStore = OptionStore(application)
 
     // Debug builds also show unverified lineups, so they can be tested in the game.
     val boards = allBoards(loadMaps(application.assets, includeUnverified = BuildConfig.DEBUG))
