@@ -37,9 +37,14 @@ import io.github.grvig.cs2companion.lineups.selectSpawn
 fun BoardView(
     board: Board,
     lineups: List<Lineup>,
+    favourites: Set<String>,
     selection: Selection,
     onSelect: (Selection) -> Unit,
+    onFavourite: (String, Boolean) -> Unit,
 ) {
+    val content = @Composable { modifier: Modifier ->
+        BoardContent(board, lineups, favourites, selection, onSelect, onFavourite, modifier)
+    }
     val showsList = selection == Selection() && board.sideData.spawnTarget == null
     var others = emptyList<Lineup>()
     if (!showsList) {
@@ -50,7 +55,7 @@ fun BoardView(
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
-                BoardContent(board, lineups, selection, onSelect, Modifier.weight(1f))
+                content(Modifier.weight(1f))
                 if (others.isNotEmpty()) {
                     Column(
                         Modifier.width(150.dp).verticalScroll(rememberScrollState()),
@@ -64,7 +69,7 @@ fun BoardView(
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                BoardContent(board, lineups, selection, onSelect, Modifier.weight(1f))
+                content(Modifier.weight(1f))
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     Arrangement.spacedBy(8.dp),
@@ -82,8 +87,10 @@ fun BoardView(
 private fun BoardContent(
     board: Board,
     lineups: List<Lineup>,
+    favourites: Set<String>,
     selection: Selection,
     onSelect: (Selection) -> Unit,
+    onFavourite: (String, Boolean) -> Unit,
     modifier: Modifier,
 ) {
     val hasSpawnPicture = board.sideData.spawnTarget != null
@@ -118,6 +125,12 @@ private fun BoardContent(
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.headlineMedium,
             )
+            if (lineup != null) {
+                FavouriteButton(
+                    chosen = lineup.id in favourites,
+                    onChange = { onFavourite(lineup.id, it) },
+                )
+            }
             SquareButton(startLabel, onClick = { onSelect(Selection()) })
         }
         if (lineup == null) {

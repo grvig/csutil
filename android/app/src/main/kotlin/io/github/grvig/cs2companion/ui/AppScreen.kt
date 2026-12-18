@@ -34,6 +34,7 @@ import io.github.grvig.cs2companion.MainViewModel
 import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.boardFor
 import io.github.grvig.cs2companion.lineups.carriedIn
+import io.github.grvig.cs2companion.lineups.favouritesFirst
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
 
@@ -76,7 +77,16 @@ fun AppScreen(viewModel: MainViewModel) {
             if (options.hideMissing && viewModel.pickedBoard == null) {
                 lineups = lineups.carriedIn(match)
             }
-            BoardView(board, lineups, viewModel.selection, viewModel::select)
+            BoardView(
+                board,
+                lineups.favouritesFirst(options.favourites),
+                options.favourites,
+                viewModel.selection,
+                onSelect = viewModel::select,
+                onFavourite = { id, chosen ->
+                    viewModel.optionStore.save(options.withFavourite(id, chosen))
+                },
+            )
         }
     }
     if (showConnection) {
