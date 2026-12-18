@@ -29,10 +29,17 @@ import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.otherLineups
 import io.github.grvig.cs2companion.lineups.selectSpawn
 
-/** The spawn picture or the chosen lineup, with the other lineups along the edge. */
+/**
+ * The spawn picture, or the list for sides without one. After a tap, the chosen lineup
+ * with the others along the edge.
+ */
 @Composable
 fun BoardView(board: Board, selection: Selection, onSelect: (Selection) -> Unit) {
-    val others = board.map.otherLineups(board.side, selection)
+    val showsList = selection == Selection() && board.sideData.spawnTarget == null
+    var others = emptyList<Lineup>()
+    if (!showsList) {
+        others = board.map.otherLineups(board.side, selection)
+    }
     val pick = { lineup: Lineup -> onSelect(selection.copy(lineup = lineup)) }
     BackHandler(enabled = selection != Selection()) { onSelect(Selection()) }
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -73,13 +80,26 @@ private fun BoardContent(
     onSelect: (Selection) -> Unit,
     modifier: Modifier,
 ) {
+    val hasSpawnPicture = board.sideData.spawnTarget != null
     if (selection == Selection()) {
-        SpawnPicture(
-            board.sideData.spawns,
-            onPick = { onSelect(board.map.selectSpawn(board.side, it)) },
-            modifier = modifier.fillMaxSize(),
-        )
+        if (hasSpawnPicture) {
+            SpawnPicture(
+                board.sideData.spawns,
+                onPick = { onSelect(board.map.selectSpawn(board.side, it)) },
+                modifier = modifier.fillMaxSize(),
+            )
+        } else {
+            LineupList(
+                board.lineups,
+                onPick = { onSelect(Selection(it.spawn, it)) },
+                modifier = modifier.fillMaxSize(),
+            )
+        }
         return
+    }
+    var startLabel = "List"
+    if (hasSpawnPicture) {
+        startLabel = "Spawns"
     }
     val lineup = selection.lineup
     Column(modifier.fillMaxSize()) {
@@ -92,7 +112,7 @@ private fun BoardContent(
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.headlineMedium,
             )
-            SquareButton("Spawns", onClick = { onSelect(Selection()) })
+            SquareButton(startLabel, onClick = { onSelect(Selection()) })
         }
         if (lineup == null) {
             Message("No verified lineup for this spawn yet.")

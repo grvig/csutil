@@ -55,6 +55,11 @@
           "priority": 1
         }
       ]
+    },
+    "CT": {
+      "spawnTarget": null,
+      "spawnSource": "Made up",
+      "spawns": []
     }
   },
   "lineups": [
@@ -153,6 +158,110 @@
         0
       ],
       "throw": "crouch",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false
+    },
+    {
+      "id": "fake-ct-1",
+      "map": "de_fake",
+      "side": "CT",
+      "grenade": "smoke",
+      "target": "Fake ramp",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false
+    },
+    {
+      "id": "fake-ct-2",
+      "map": "de_fake",
+      "side": "CT",
+      "grenade": "flash",
+      "target": "Fake cave",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false
+    },
+    {
+      "id": "fake-ct-3",
+      "map": "de_fake",
+      "side": "CT",
+      "grenade": "molotov",
+      "target": "Fake door",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "crouch",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false
+    },
+    {
+      "id": "fake-ct-4",
+      "map": "de_fake",
+      "side": "CT",
+      "grenade": "he",
+      "target": "Fake roof",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "run",
       "click": "left",
       "instructions": "Fake lineup for trying out the app.",
       "images": {
