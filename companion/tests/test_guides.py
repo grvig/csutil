@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from lineup_tools.guides import read_guide
+from lineup_tools.guides import read_click, read_guide, read_throw
 
 HEADER = (
     "<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} "
@@ -54,3 +54,23 @@ def test_joins_the_parts_of_a_lineup(guide: Path) -> None:
     assert lineup.how == "Left Click"
     assert lineup.landing == (2.5, -20, 30)
     assert lineup.within == 80
+
+
+@pytest.mark.parametrize(
+    ("how", "throw", "click"),
+    [
+        ("Left Click", "stand", "left"),
+        ("Aim at the roof, Left Click + Jumpthrow", "jump", "left"),
+        ("W + Left Click + Jumpthrow", "run jump", "left"),
+        ("W + Left Click", "run", "left"),
+        ("Aim here, crouch + Left Click", "crouch", "left"),
+        ("Middle Click + Jumpthrow", "jump", "both"),
+        ("Run until you reach the shadow, Left Click + Jumpthrow", None, "left"),
+        ("Shift walk for half a second, Left Click + Jumpthrow", None, "left"),
+        ("Aim while crouched, Left Click + Jumpthrow", None, "left"),
+        ("", "stand", None),
+    ],
+)
+def test_reads_how_it_is_thrown(how: str, throw: str | None, click: str | None) -> None:
+    assert read_throw(how) == throw
+    assert read_click(how) == click

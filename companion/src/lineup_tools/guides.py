@@ -26,6 +26,39 @@ class GuideLineup:
     within: float
 
 
+def read_click(how: str) -> str | None:
+    """Returns None when the guide does not say which button to use."""
+    words = how.lower()
+    if "middle click" in words or "both click" in words:
+        return "both"
+    if "right click" in words:
+        return "right"
+    if "left click" in words:
+        return "left"
+    return None
+
+
+def read_throw(how: str) -> str | None:
+    """Returns None for a throw that needs more than one step, such as a run-up."""
+    words = how.lower()
+    jump = "jump" in words
+    crouch = "crouch" in words
+    walk = "walk" in words
+    if "run" in words or "later than" in words or (jump and (crouch or walk)):
+        return None
+    if "w + " in words:
+        if jump:
+            return "run jump"
+        return "run"
+    if jump:
+        return "jump"
+    if crouch:
+        return "crouch"
+    if walk:
+        return "walk"
+    return "stand"
+
+
 def text_of(node: dict[str, Any], name: str) -> str:
     return " ".join(str(node[name]["Text"]).split())
 
