@@ -27,8 +27,9 @@ class FakeGame:
         return self.log
 
 
-def smoke(game: FakeGame, kind: str) -> Any:
-    return throw_smoke(cast(Game, game), Throw((1216, -211, -160), -60, -170.4, kind))
+def smoke(game: FakeGame, kind: str, click: str = "left") -> Any:
+    position = (1216, -211, -160)
+    return throw_smoke(cast(Game, game), Throw(position, -60, -170.4, kind, click))
 
 
 def test_reads_the_landing_from_the_server_log() -> None:
@@ -46,7 +47,19 @@ def test_jump_and_release_are_sent_apart() -> None:
         ("+forward",),
         ("+jump",),
         ("-attack",),
-        ("-jump", "-forward"),
+        ("-jump", "-forward", "-duck"),
+    ]
+
+
+def test_crouch_throw_with_both_buttons() -> None:
+    game = FakeGame()
+    smoke(game, "crouch", "both")
+    start = game.sent.index(("+duck",))
+    assert game.sent[start:] == [
+        ("+duck",),
+        ("+attack", "+attack2"),
+        ("-attack", "-attack2"),
+        ("-jump", "-forward", "-duck"),
     ]
 
 
@@ -56,5 +69,5 @@ def test_lost_smoke_is_none(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_refuses_a_throw_it_cannot_repeat() -> None:
-    with pytest.raises(ValueError, match="crouch"):
-        smoke(FakeGame(), "crouch")
+    with pytest.raises(ValueError, match="walk"):
+        smoke(FakeGame(), "walk")

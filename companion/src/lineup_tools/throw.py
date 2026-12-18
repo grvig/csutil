@@ -21,7 +21,8 @@ PRACTICE = [
     "mp_logdetail_items 1",
     "mp_warmup_end",
 ]
-THROWS = ["stand", "jump", "run jump"]
+THROWS = ["stand", "crouch", "jump", "run jump"]
+BUTTONS = {"left": ["attack"], "right": ["attack2"], "both": ["attack", "attack2"]}
 # Seconds between key presses. CS2 ignores a throw when the jump and the release
 # arrive together, because it takes them for a banned bind.
 KEY_GAP = 0.05
@@ -38,21 +39,20 @@ class Throw:
     pitch: float
     yaw: float
     kind: str
+    click: str = "left"
 
 
 def set_up(game: Game) -> None:
     game.run(*PRACTICE, wait=6)
 
 
-def release(game: Game, kind: str) -> None:
-    if kind not in THROWS:
-        raise ValueError(f"Cannot throw with {kind}")
-    if kind == "run jump":
+def release(game: Game, throw: Throw) -> None:
+    if throw.kind == "run jump":
         game.run("+forward", wait=KEY_GAP)
-    if kind != "stand":
+    if "jump" in throw.kind:
         game.run("+jump", wait=KEY_GAP)
-    game.run("-attack", wait=0.2)
-    game.run("-jump", "-forward", wait=0)
+    game.run(*(f"-{button}" for button in BUTTONS[throw.click]), wait=0.2)
+    game.run("-jump", "-forward", "-duck", wait=0)
 
 
 def read_landing(game: Game) -> Point | None:
@@ -69,12 +69,16 @@ def read_landing(game: Game) -> Point | None:
 
 def throw_smoke(game: Game, throw: Throw) -> Point | None:
     """Returns where the smoke went off, or None if it never did."""
+    if throw.kind not in THROWS:
+        raise ValueError(f"Cannot throw with {throw.kind}")
     x, y, z = throw.position
     game.run("give weapon_smokegrenade", wait=0.3)
     game.run("slot8", wait=0.9)
     game.run(
         f"setpos_exact {x} {y} {z}", f"setang {throw.pitch} {throw.yaw} 0", wait=0.6
     )
-    game.run("+attack", wait=PIN_PULLED)
-    release(game, throw.kind)
+    if throw.kind == "crouch":
+        game.run("+duck", wait=0.5)
+    game.run(*(f"+{button}" for button in BUTTONS[throw.click]), wait=PIN_PULLED)
+    release(game, throw)
     return read_landing(game)
