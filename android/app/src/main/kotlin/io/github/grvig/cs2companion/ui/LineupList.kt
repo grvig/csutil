@@ -33,6 +33,7 @@ fun LineupList(lineups: List<Lineup>, onPick: (Lineup) -> Unit, modifier: Modifi
                     Arrangement.spacedBy(12.dp),
                     Alignment.CenterVertically,
                 ) {
+                    GrenadeIcon(lineup.grenade)
                     Text(
                         listTitle(lineup),
                         Modifier.weight(1f),

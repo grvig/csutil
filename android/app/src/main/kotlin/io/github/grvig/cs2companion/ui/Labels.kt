@@ -41,3 +41,9 @@ fun throwLabel(throwType: String): String =
         "run jump" -> "Run and jump throw"
         else -> throwType
     }
+
+fun grenadeLabel(grenade: String): String =
+    when (grenade) {
+        "he" -> "HE grenade"
+        else -> grenade.replaceFirstChar { it.uppercase() }
+    }

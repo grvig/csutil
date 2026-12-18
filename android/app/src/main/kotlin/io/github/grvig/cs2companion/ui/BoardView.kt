@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,6 +30,8 @@ import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.besides
 import io.github.grvig.cs2companion.lineups.selectSpawn
+
+private val ButtonShape = RoundedCornerShape(6.dp)
 
 /**
  * The spawn picture, or the list for sides without one. After a tap, the chosen lineup
@@ -156,12 +160,21 @@ private fun LineupButton(
     onPick: (Lineup) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SquareButton(lineup.target, modifier, onClick = { onPick(lineup) })
+    OutlinedButton(
+        { onPick(lineup) },
+        modifier.heightIn(min = 56.dp),
+        shape = ButtonShape,
+        contentPadding = PaddingValues(horizontal = 12.dp),
+    ) {
+        GrenadeIcon(lineup.grenade)
+        Spacer(Modifier.width(8.dp))
+        Text(lineup.target, color = Ink, style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 @Composable
 private fun SquareButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    OutlinedButton(onClick, modifier.heightIn(min = 56.dp), shape = RoundedCornerShape(6.dp)) {
+    OutlinedButton(onClick, modifier.heightIn(min = 56.dp), shape = ButtonShape) {
         Text(text, color = Ink, style = MaterialTheme.typography.labelLarge)
     }
 }
