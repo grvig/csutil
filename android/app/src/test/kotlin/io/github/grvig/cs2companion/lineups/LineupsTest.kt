@@ -40,6 +40,13 @@ class LineupsTest {
     }
 
     @Test
+    fun knowsWhichSpawnsHaveNoLineupYet() {
+        val spawns = (1..3).map { Spawn(it, it * 100f, 0f, 0f, 0) }
+        val sides = mapOf("T" to SideData("Window", spawns))
+        assertEquals(setOf(2, 3), Board(map.copy(sides = sides), "T").spawnsWithoutLineup())
+    }
+
+    @Test
     fun otherLineupsMustBeReachable() {
         assertEquals(listOf("jungle"), map.lineups.besides(Selection()).map { it.id })
         val fromSpawn = map.lineups.besides(map.selectSpawn("T", 1))

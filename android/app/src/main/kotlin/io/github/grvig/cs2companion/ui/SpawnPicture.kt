@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,10 +30,16 @@ import kotlin.math.max
 
 /**
  * Draws the spawns where they are on the map, north up like the overview map. The
- * pointed edge of each marker shows which way that spawn faces.
+ * pointed edge of each marker shows which way that spawn faces. Spawns in [empty] have
+ * no lineup yet and are dimmed.
  */
 @Composable
-fun SpawnPicture(spawns: List<Spawn>, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun SpawnPicture(
+    spawns: List<Spawn>,
+    empty: Set<Int>,
+    onPick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val spacing = remember(spawns) { closestSpacing(spawns) }
     BoxWithConstraints(modifier) {
         val left = spawns.minOf { it.x }
@@ -49,10 +56,18 @@ fun SpawnPicture(spawns: List<Spawn>, onPick: (Int) -> Unit, modifier: Modifier 
                 onPick,
                 Modifier
                     .offset(startX + scale * (spawn.x - left), startY + scale * (top - spawn.y))
-                    .size(target),
+                    .size(target)
+                    .graphicsLayer { alpha = markerAlpha(spawn.number in empty) },
             )
         }
     }
+}
+
+private fun markerAlpha(empty: Boolean): Float {
+    if (empty) {
+        return 0.45f
+    }
+    return 1f
 }
 
 /** The largest square tap target that fits around every spawn without overlapping. */

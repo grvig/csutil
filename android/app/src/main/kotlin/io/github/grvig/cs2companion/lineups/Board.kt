@@ -9,6 +9,11 @@ data class Board(val map: MapData, val side: String) {
 
     val lineups: List<Lineup>
         get() = map.lineups.filter { it.side == side }
+
+    fun spawnsWithoutLineup(): Set<Int> =
+        sideData.spawns.map { it.number }
+            .filter { map.selectSpawn(side, it).lineup == null }
+            .toSet()
 }
 
 /** Sides that only have spawn data so far are left out. */
