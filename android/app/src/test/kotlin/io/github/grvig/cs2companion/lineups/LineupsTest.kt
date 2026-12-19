@@ -78,6 +78,14 @@ class LineupsTest {
     }
 
     @Test
+    fun setposCommandNeedsAPosition() {
+        val lineup = map.lineups.first()
+        val placed = lineup.copy(position = listOf(1216.5, -211.0, -100.0), angle = listOf(-12.25, 170.0))
+        assertEquals("setpos 1216.5 -211.0 -100.0;setang -12.25 170.0 0", placed.setposCommand())
+        assertNull(lineup.copy(position = emptyList()).setposCommand())
+    }
+
+    @Test
     fun favouritesComeFirst() {
         val sorted = map.lineups.favouritesFirst(setOf("jungle"))
         assertEquals(listOf("jungle", "window-1", "stairs-1"), sorted.map { it.id })

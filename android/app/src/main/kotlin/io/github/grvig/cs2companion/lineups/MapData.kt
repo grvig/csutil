@@ -39,8 +39,20 @@ data class Lineup(
     val instructions: String,
     val images: LineupImages,
     val verified: Boolean,
+    val position: List<Double> = emptyList(),
+    val angle: List<Double> = emptyList(),
     val postPlant: Boolean = false,
 )
+
+/** Console command that stands at the lineup, for a server with sv_cheats 1. */
+fun Lineup.setposCommand(): String? {
+    if (position.size != 3 || angle.size != 2) {
+        return null
+    }
+    val (x, y, z) = position
+    val (pitch, yaw) = angle
+    return "setpos $x $y $z;setang $pitch $yaw 0"
+}
 
 @Serializable
 data class LineupImages(val stand: String, val aim: String)

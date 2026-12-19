@@ -36,6 +36,7 @@ import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.boardFor
 import io.github.grvig.cs2companion.lineups.favouritesFirst
 import io.github.grvig.cs2companion.lineups.forMatch
+import io.github.grvig.cs2companion.lineups.setposCommand
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
 
@@ -91,6 +92,7 @@ fun AppScreen(viewModel: MainViewModel) {
                 practice = { lineup ->
                     if (options.practice) {
                         PracticeBar(
+                            lineup.setposCommand(),
                             throws[lineup.id] ?: Throws(),
                             onChange = { viewModel.practiceLog.save(lineup.id, it) },
                         )
