@@ -20,7 +20,16 @@ import io.github.grvig.cs2companion.lineups.Lineup
 
 /** Every lineup as a tall row, for sides that do not start from the spawn picture. */
 @Composable
-fun LineupList(lineups: List<Lineup>, onPick: (Lineup) -> Unit, modifier: Modifier = Modifier) {
+fun LineupList(
+    lineups: List<Lineup>,
+    favourites: Set<String>,
+    onPick: (Lineup) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (lineups.isEmpty()) {
+        Message("You have no grenades with a lineup here.")
+        return
+    }
     LazyVerticalGrid(
         GridCells.Adaptive(300.dp),
         modifier,
@@ -39,6 +48,9 @@ fun LineupList(lineups: List<Lineup>, onPick: (Lineup) -> Unit, modifier: Modifi
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.headlineSmall,
                     )
+                    if (lineup.id in favourites) {
+                        Star(filled = true)
+                    }
                     Text(
                         throwLabel(lineup.throwType),
                         color = InkQuiet,

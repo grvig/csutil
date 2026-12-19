@@ -108,6 +108,7 @@ private fun BoardContent(
         } else {
             LineupList(
                 lineups,
+                favourites,
                 onPick = { onSelect(Selection(it.spawn, it)) },
                 modifier = modifier.fillMaxSize(),
             )
