@@ -1,0 +1,211 @@
+{
+  "map": "de_ancient",
+  "name": "Ancient",
+  "sides": {
+    "T": {
+      "spawnTarget": null,
+      "spawnSource": "Enabled info_player_terrorist entities in maps/de_ancient/entities/default_ents.vents_c from de_ancient.vpk, CS2 build 27459479",
+      "spawns": [
+        {
+          "number": 1,
+          "x": -520.0,
+          "y": -2224.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 0
+        },
+        {
+          "number": 2,
+          "x": -392.0,
+          "y": -2224.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 0
+        },
+        {
+          "number": 3,
+          "x": -584.0,
+          "y": -2288.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 0
+        },
+        {
+          "number": 4,
+          "x": -456.0,
+          "y": -2288.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 0
+        },
+        {
+          "number": 5,
+          "x": -328.0,
+          "y": -2288.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 0
+        },
+        {
+          "number": 6,
+          "x": -520.0,
+          "y": -2320.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 1
+        },
+        {
+          "number": 7,
+          "x": -392.0,
+          "y": -2320.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 1
+        },
+        {
+          "number": 8,
+          "x": -296.0,
+          "y": -2352.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 1
+        },
+        {
+          "number": 9,
+          "x": -552.0,
+          "y": -2384.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 1
+        },
+        {
+          "number": 10,
+          "x": -456.0,
+          "y": -2384.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 1
+        },
+        {
+          "number": 11,
+          "x": -360.0,
+          "y": -2384.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 1
+        },
+        {
+          "number": 12,
+          "x": -456.0,
+          "y": -2448.0,
+          "z": -156.0,
+          "yaw": 90.0,
+          "priority": 1
+        }
+      ]
+    },
+    "CT": {
+      "spawnTarget": null,
+      "spawnSource": "Enabled info_player_counterterrorist entities in maps/de_ancient/entities/default_ents.vents_c from de_ancient.vpk, CS2 build 27459479",
+      "spawns": [
+        {
+          "number": 1,
+          "x": -448.0,
+          "y": 1728.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 0
+        },
+        {
+          "number": 2,
+          "x": -352.0,
+          "y": 1728.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 0
+        },
+        {
+          "number": 3,
+          "x": -256.0,
+          "y": 1728.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 0
+        },
+        {
+          "number": 4,
+          "x": -512.0,
+          "y": 1696.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 0
+        },
+        {
+          "number": 5,
+          "x": -192.0,
+          "y": 1696.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 0
+        },
+        {
+          "number": 6,
+          "x": -416.0,
+          "y": 1664.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 1
+        },
+        {
+          "number": 7,
+          "x": -288.0,
+          "y": 1664.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 1
+        },
+        {
+          "number": 8,
+          "x": -480.0,
+          "y": 1632.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 1
+        },
+        {
+          "number": 9,
+          "x": -352.0,
+          "y": 1632.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 1
+        },
+        {
+          "number": 10,
+          "x": -224.0,
+          "y": 1632.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 1
+        },
+        {
+          "number": 11,
+          "x": -416.0,
+          "y": 1568.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 2
+        },
+        {
+          "number": 12,
+          "x": -288.0,
+          "y": 1568.0,
+          "z": 32.0,
+          "yaw": 270.0,
+          "priority": 2
+        }
+      ]
+    }
+  },
+  "lineups": []
+}
