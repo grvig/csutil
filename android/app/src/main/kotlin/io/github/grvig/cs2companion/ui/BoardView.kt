@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -26,10 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.grvig.cs2companion.lineups.Board
+import io.github.grvig.cs2companion.lineups.Execute
 import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.besides
 import io.github.grvig.cs2companion.lineups.isPostPlant
+import io.github.grvig.cs2companion.lineups.selectExecute
 import io.github.grvig.cs2companion.lineups.selectSpawn
 
 private val ButtonShape = RoundedCornerShape(6.dp)
@@ -55,20 +59,32 @@ fun BoardView(
     }
     val showsList = selection == Selection() && !startsFromSpawn(board, lineups)
     var others = emptyList<Lineup>()
-    if (!showsList) {
-        others = lineups.besides(selection)
+    var executes = emptyList<Execute>()
+    if (selection.execute != null) {
+        others = board.lineupsOf(selection.execute) - setOfNotNull(selection.lineup)
+    } else {
+        if (!showsList) {
+            others = lineups.besides(selection)
+        }
+        if (!lineups.isPostPlant()) {
+            executes = board.executes
+        }
     }
+    val pickExecute = { execute: Execute -> onSelect(board.selectExecute(execute)) }
     val pick = { lineup: Lineup -> onSelect(selection.copy(lineup = lineup)) }
     BackHandler(enabled = selection != Selection()) { onSelect(Selection()) }
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
                 content(Modifier.weight(1f))
-                if (others.isNotEmpty()) {
+                if (others.isNotEmpty() || executes.isNotEmpty()) {
                     Column(
                         Modifier.width(150.dp).verticalScroll(rememberScrollState()),
                         Arrangement.spacedBy(8.dp),
                     ) {
+                        for (execute in executes) {
+                            ExecuteButton(execute, pickExecute, Modifier.fillMaxWidth())
+                        }
                         for (lineup in others) {
                             LineupButton(lineup, pick, Modifier.fillMaxWidth())
                         }
@@ -82,6 +98,9 @@ fun BoardView(
                     Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     Arrangement.spacedBy(8.dp),
                 ) {
+                    for (execute in executes) {
+                        ExecuteButton(execute, pickExecute)
+                    }
                     for (lineup in others) {
                         LineupButton(lineup, pick)
                     }
@@ -157,12 +176,31 @@ private fun startsFromSpawn(board: Board, lineups: List<Lineup>): Boolean =
     board.sideData.spawnTarget != null && !lineups.isPostPlant()
 
 private fun selectionTitle(board: Board, selection: Selection): String {
-    val target = selection.lineup?.target ?: board.sideData.spawnTarget.orEmpty()
-    val fromSpawn = selection.lineup == null || selection.lineup.spawn != null
-    if (fromSpawn) {
-        return "$target, spawn ${selection.spawn}"
+    if (selection.lineup == null) {
+        return "${board.sideData.spawnTarget}, spawn ${selection.spawn}"
     }
-    return target
+    return listTitle(selection.lineup)
+}
+
+/** Filled, so an execute stands out from the single lineups next to it. */
+@Composable
+private fun ExecuteButton(
+    execute: Execute,
+    onPick: (Execute) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        { onPick(execute) },
+        modifier.heightIn(min = 56.dp),
+        shape = ButtonShape,
+        colors = ButtonDefaults.buttonColors(Ink, Background),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+    ) {
+        Text(
+            "${execute.name} (${execute.lineups.size})",
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
 }
 
 @Composable

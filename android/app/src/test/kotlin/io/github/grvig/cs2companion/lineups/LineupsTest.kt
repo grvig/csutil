@@ -53,6 +53,7 @@ class LineupsTest {
         val board = Board(map.copy(executes = listOf(hit, incomplete)), "T")
         assertEquals(listOf(hit), board.executes)
         assertEquals(hit.lineups, board.lineupsOf(hit).map { it.id })
+        assertEquals(Selection(null, map.lineups.last(), hit), board.selectExecute(hit))
     }
 
     @Test

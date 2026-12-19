@@ -325,5 +325,14 @@
       "verified": false,
       "postPlant": true
     }
+  ],
+  "executes": [
+    {
+      "name": "Fake hit",
+      "side": "T",
+      "lineups": [
+        "fake-jungle"
+      ]
+    }
   ]
 }
