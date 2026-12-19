@@ -12,7 +12,12 @@ data class MapData(
     val name: String,
     val sides: Map<String, SideData>,
     val lineups: List<Lineup>,
+    val executes: List<Execute> = emptyList(),
 )
+
+/** Lineups thrown together, by id and in order. */
+@Serializable
+data class Execute(val name: String, val side: String, val lineups: List<String>)
 
 /** Without a spawn target, the side opens on its list of lineups. */
 @Serializable

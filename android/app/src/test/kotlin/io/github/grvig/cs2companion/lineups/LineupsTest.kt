@@ -47,6 +47,15 @@ class LineupsTest {
     }
 
     @Test
+    fun executeNeedsAllOfItsLineups() {
+        val hit = Execute("A hit", "T", listOf("jungle", "stairs-1"))
+        val incomplete = Execute("B hit", "T", listOf("jungle", "window-2"))
+        val board = Board(map.copy(executes = listOf(hit, incomplete)), "T")
+        assertEquals(listOf(hit), board.executes)
+        assertEquals(hit.lineups, board.lineupsOf(hit).map { it.id })
+    }
+
+    @Test
     fun otherLineupsMustBeReachable() {
         assertEquals(listOf("jungle"), map.lineups.besides(Selection()).map { it.id })
         val fromSpawn = map.lineups.besides(map.selectSpawn("T", 1))

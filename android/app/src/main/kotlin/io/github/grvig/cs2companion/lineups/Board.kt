@@ -10,6 +10,13 @@ data class Board(val map: MapData, val side: String) {
     val lineups: List<Lineup>
         get() = map.lineups.filter { it.side == side }
 
+    /** An execute with a lineup missing would be misleading, so it is left out. */
+    val executes: List<Execute>
+        get() = map.executes.filter { it.side == side && lineupsOf(it).size == it.lineups.size }
+
+    fun lineupsOf(execute: Execute): List<Lineup> =
+        execute.lineups.mapNotNull { id -> lineups.find { it.id == id } }
+
     fun spawnsWithoutLineup(): Set<Int> =
         sideData.spawns.map { it.number }
             .filter { map.selectSpawn(side, it).lineup == null }
