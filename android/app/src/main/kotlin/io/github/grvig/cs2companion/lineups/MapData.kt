@@ -39,6 +39,7 @@ data class Lineup(
     val instructions: String,
     val images: LineupImages,
     val verified: Boolean,
+    val postPlant: Boolean = false,
 )
 
 @Serializable

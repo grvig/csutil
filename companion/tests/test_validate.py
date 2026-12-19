@@ -65,6 +65,7 @@ def test_accepts_a_side_without_a_spawn_target(lineups: Path) -> None:
     [
         ({"throw": "moonwalk"}, "'moonwalk' is not one of"),
         ({"position": [1, 2]}, "is too short"),
+        ({"postPlant": "B"}, "is not of type 'boolean'"),
         ({"verified": "yes"}, "is not of type 'boolean'"),
         ({"map": "de_other"}, "map should be de_fake"),
         ({"side": "CT"}, "side CT is not in sides"),

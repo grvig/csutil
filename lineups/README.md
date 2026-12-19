@@ -46,6 +46,7 @@ priority first, then from the top of the map down, and left to right.
 | `click` | `left`, `right` or `both` mouse buttons |
 | `instructions` | One or two short sentences, at most 140 characters |
 | `images` | `stand` shows where to stand and `aim` shows the crosshair |
+| `postPlant` | `true` for a lineup that is only useful once the bomb is planted. Can be left out. |
 | `source` | Guide that showed the lineup exists, or `null` |
 | `verified` | `true` only after the lineup was tested by hand in the game |
 

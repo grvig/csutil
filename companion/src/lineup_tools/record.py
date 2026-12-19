@@ -104,6 +104,7 @@ def main() -> None:
     parser.add_argument("--text", required=True, help="short instructions")
     parser.add_argument("--spawn", type=int)
     parser.add_argument("--grenade", default="smoke")
+    parser.add_argument("--post-plant", action="store_true", help="for a planted bomb")
     parser.add_argument("--source", help="guide that showed the lineup exists")
     parser.add_argument("--id", help="needed when two lineups share a target")
     args = parser.parse_args()
@@ -127,6 +128,7 @@ def main() -> None:
             "click": args.click,
             "instructions": args.text,
             "images": {},
+            "postPlant": args.post_plant,
             "source": args.source,
             "verified": False,
         }
