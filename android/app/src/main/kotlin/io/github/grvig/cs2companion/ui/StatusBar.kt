@@ -14,14 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.GenericShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,7 +62,7 @@ fun StatusBar(
     side: String?,
     title: String,
     detail: String,
-    otherBoards: List<Board>,
+    boards: List<Board>,
     onPickBoard: (Board) -> Unit,
     connection: String,
     connected: Boolean,
@@ -78,7 +76,7 @@ fun StatusBar(
         if (side != null) {
             SideBadge(side)
         }
-        BoardTitle(title, detail, otherBoards, onPickBoard, Modifier.weight(1f))
+        BoardTitle(title, detail, boards, onPickBoard, Modifier.weight(1f))
         Row(
             Modifier.heightIn(min = 48.dp).clickable(onClick = onConnectionClick).padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -90,32 +88,34 @@ fun StatusBar(
     }
 }
 
-/** Shows the map and phase. Tapping it lists the other maps and sides. */
+/** Shows the map and phase. Tapping it opens the map picker. */
 @Composable
 private fun BoardTitle(
     title: String,
     detail: String,
-    otherBoards: List<Board>,
+    boards: List<Board>,
     onPickBoard: (Board) -> Unit,
     modifier: Modifier,
 ) {
-    var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        Column(Modifier.clickable(enabled = otherBoards.isNotEmpty()) { open = true }) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            Text(detail, color = InkQuiet, style = MaterialTheme.typography.bodyMedium)
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            for (board in otherBoards) {
-                DropdownMenuItem(
-                    text = { Text("${board.map.name} ${board.side}") },
-                    onClick = {
-                        open = false
-                        onPickBoard(board)
-                    },
-                )
-            }
-        }
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(
+        modifier
+            .heightIn(min = 48.dp)
+            .clickable(enabled = boards.size > 1, onClickLabel = "Pick a map") { open = true },
+        Arrangement.Center,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        Text(detail, color = InkQuiet, style = MaterialTheme.typography.bodyMedium)
+    }
+    if (open) {
+        BoardPicker(
+            boards,
+            onPick = {
+                open = false
+                onPickBoard(it)
+            },
+            onDismiss = { open = false },
+        )
     }
 }
 

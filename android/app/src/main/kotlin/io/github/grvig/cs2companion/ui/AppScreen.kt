@@ -61,7 +61,7 @@ fun AppScreen(viewModel: MainViewModel) {
             side = board?.side ?: match.side,
             title = board?.map?.name ?: mapLabel(match.map.orEmpty()),
             detail = detailLabel(match, browsing = viewModel.pickedBoard != null),
-            otherBoards = viewModel.boards - setOfNotNull(board),
+            boards = viewModel.boards,
             onPickBoard = viewModel::pickBoard,
             connection = connectionLabel(connected, allowed),
             connected = connected,
