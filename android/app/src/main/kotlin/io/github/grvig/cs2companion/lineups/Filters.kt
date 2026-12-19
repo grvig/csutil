@@ -16,3 +16,24 @@ fun List<Lineup>.carriedIn(match: MatchState): List<Lineup> {
 /** Keeps the order of the file apart from that. */
 fun List<Lineup>.favouritesFirst(favourites: Set<String>): List<Lineup> =
     sortedByDescending { it.id in favourites }
+
+/**
+ * What to show right now. While the bomb is planted that is only the post-plant
+ * lineups, if there are any. Without a match everything can be browsed.
+ */
+fun List<Lineup>.forMatch(match: MatchState, hideMissing: Boolean): List<Lineup> {
+    if (match.map == null) {
+        return this
+    }
+    var usable = this
+    if (hideMissing) {
+        usable = carriedIn(match)
+    }
+    val (postPlant, others) = usable.partition { it.postPlant }
+    if (match.phase == "live" && match.bomb == "planted" && postPlant.isNotEmpty()) {
+        return postPlant
+    }
+    return others
+}
+
+fun List<Lineup>.isPostPlant(): Boolean = isNotEmpty() && all { it.postPlant }

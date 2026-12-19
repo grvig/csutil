@@ -33,8 +33,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.grvig.cs2companion.MainViewModel
 import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.boardFor
-import io.github.grvig.cs2companion.lineups.carriedIn
 import io.github.grvig.cs2companion.lineups.favouritesFirst
+import io.github.grvig.cs2companion.lineups.forMatch
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
 
@@ -74,8 +74,8 @@ fun AppScreen(viewModel: MainViewModel) {
             Message(nothingToShow(match, viewModel.boards))
         } else {
             var lineups = board.lineups
-            if (options.hideMissing && viewModel.pickedBoard == null) {
-                lineups = lineups.carriedIn(match)
+            if (viewModel.pickedBoard == null) {
+                lineups = lineups.forMatch(match, options.hideMissing)
             }
             BoardView(
                 board,

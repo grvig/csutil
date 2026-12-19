@@ -16,8 +16,12 @@ import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.after
 import io.github.grvig.cs2companion.lineups.allBoards
+import io.github.grvig.cs2companion.lineups.boardFor
+import io.github.grvig.cs2companion.lineups.forMatch
+import io.github.grvig.cs2companion.lineups.isPostPlant
 import io.github.grvig.cs2companion.lineups.loadMaps
 import io.github.grvig.cs2companion.live.LaptopLink
+import io.github.grvig.cs2companion.live.MatchState
 import io.github.grvig.cs2companion.ui.AppScreen
 import io.github.grvig.cs2companion.ui.AppTheme
 import kotlinx.coroutines.launch
@@ -41,13 +45,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             var previous = link.match.value
             link.match.collect { next ->
-                selection = selection.after(previous, next)
+                selection = selection.after(previous, next, hasPostPlant(next))
                 if (next.map != previous.map || next.side != previous.side) {
                     pickedBoard = null
                 }
                 previous = next
             }
         }
+    }
+
+    private fun hasPostPlant(match: MatchState): Boolean {
+        val lineups = boardFor(match, boards)?.lineups.orEmpty()
+        return lineups.forMatch(match, optionStore.options.value.hideMissing).isPostPlant()
     }
 
     fun select(choice: Selection) {

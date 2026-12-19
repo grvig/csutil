@@ -29,6 +29,7 @@ import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.besides
+import io.github.grvig.cs2companion.lineups.isPostPlant
 import io.github.grvig.cs2companion.lineups.selectSpawn
 
 private val ButtonShape = RoundedCornerShape(6.dp)
@@ -49,7 +50,7 @@ fun BoardView(
     val content = @Composable { modifier: Modifier ->
         BoardContent(board, lineups, favourites, selection, onSelect, onFavourite, modifier)
     }
-    val showsList = selection == Selection() && board.sideData.spawnTarget == null
+    val showsList = selection == Selection() && !startsFromSpawn(board, lineups)
     var others = emptyList<Lineup>()
     if (!showsList) {
         others = lineups.besides(selection)
@@ -97,7 +98,7 @@ private fun BoardContent(
     onFavourite: (String, Boolean) -> Unit,
     modifier: Modifier,
 ) {
-    val hasSpawnPicture = board.sideData.spawnTarget != null
+    val hasSpawnPicture = startsFromSpawn(board, lineups)
     if (selection == Selection()) {
         if (hasSpawnPicture) {
             SpawnPicture(
@@ -145,6 +146,9 @@ private fun BoardContent(
         }
     }
 }
+
+private fun startsFromSpawn(board: Board, lineups: List<Lineup>): Boolean =
+    board.sideData.spawnTarget != null && !lineups.isPostPlant()
 
 private fun selectionTitle(board: Board, selection: Selection): String {
     val target = selection.lineup?.target ?: board.sideData.spawnTarget.orEmpty()

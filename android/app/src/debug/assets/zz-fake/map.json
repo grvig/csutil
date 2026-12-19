@@ -270,6 +270,60 @@
       },
       "source": null,
       "verified": false
+    },
+    {
+      "id": "fake-post-1",
+      "map": "de_fake",
+      "side": "T",
+      "grenade": "molotov",
+      "target": "Fake default",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false,
+      "postPlant": true
+    },
+    {
+      "id": "fake-post-2",
+      "map": "de_fake",
+      "side": "T",
+      "grenade": "molotov",
+      "target": "Fake corner",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": false,
+      "postPlant": true
     }
   ]
 }

@@ -56,6 +56,21 @@ class LineupsTest {
     }
 
     @Test
+    fun plantedBombSwitchesToPostPlantLineups() {
+        val (first, second, third) = map.lineups
+        val molotov = first.copy(id = "default", grenade = "molotov", postPlant = true)
+        val lineups = listOf(molotov, second, third)
+        val planted = live.copy(bomb = "planted", grenades = mapOf("smoke" to 1))
+        val withMolotov = planted.copy(grenades = mapOf("molotov" to 1))
+        assertEquals(listOf(second, third), lineups.forMatch(freeze, hideMissing = true))
+        assertEquals(listOf(second, third), lineups.forMatch(planted, hideMissing = true))
+        assertEquals(listOf(molotov), lineups.forMatch(withMolotov, hideMissing = true))
+        assertEquals(listOf(molotov), lineups.forMatch(planted, hideMissing = false))
+        assertEquals(lineups, lineups.forMatch(MatchState(), hideMissing = true))
+        assertEquals(Selection(), Selection(1, first).after(live, planted, hasPostPlant = true))
+    }
+
+    @Test
     fun favouritesComeFirst() {
         val sorted = map.lineups.favouritesFirst(setOf("jungle"))
         assertEquals(listOf("jungle", "window-1", "stairs-1"), sorted.map { it.id })

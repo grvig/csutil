@@ -5,10 +5,18 @@ import io.github.grvig.cs2companion.live.MatchState
 /** What was tapped this round. Empty means the spawn picture is showing. */
 data class Selection(val spawn: Int? = null, val lineup: Lineup? = null)
 
-/** Clears the choice at the start of every round, because the spawn can change. */
-fun Selection.after(previous: MatchState, next: MatchState): Selection {
+/**
+ * Clears the choice at the start of every round, because the spawn can change, and
+ * when the bomb is planted if there are lineups for that.
+ */
+fun Selection.after(
+    previous: MatchState,
+    next: MatchState,
+    hasPostPlant: Boolean = false,
+): Selection {
     val roundStarted = next.phase == "freezetime" && previous.phase != "freezetime"
-    if (roundStarted || next.map != previous.map || next.side != previous.side) {
+    val planted = next.bomb == "planted" && previous.bomb != "planted"
+    if (roundStarted || (planted && hasPostPlant) || next.map != previous.map || next.side != previous.side) {
         return Selection()
     }
     return this
