@@ -46,9 +46,12 @@ fun BoardView(
     selection: Selection,
     onSelect: (Selection) -> Unit,
     onFavourite: (String, Boolean) -> Unit,
+    practice: @Composable (Lineup) -> Unit,
 ) {
     val content = @Composable { modifier: Modifier ->
-        BoardContent(board, lineups, favourites, selection, onSelect, onFavourite, modifier)
+        BoardContent(
+            board, lineups, favourites, selection, onSelect, onFavourite, practice, modifier,
+        )
     }
     val showsList = selection == Selection() && !startsFromSpawn(board, lineups)
     var others = emptyList<Lineup>()
@@ -96,6 +99,7 @@ private fun BoardContent(
     selection: Selection,
     onSelect: (Selection) -> Unit,
     onFavourite: (String, Boolean) -> Unit,
+    practice: @Composable (Lineup) -> Unit,
     modifier: Modifier,
 ) {
     val hasSpawnPicture = startsFromSpawn(board, lineups)
@@ -144,6 +148,7 @@ private fun BoardContent(
             Message("No verified lineup for this spawn yet.")
         } else {
             LineupView(lineup, Modifier.weight(1f))
+            practice(lineup)
         }
     }
 }
@@ -179,7 +184,7 @@ private fun LineupButton(
 }
 
 @Composable
-private fun SquareButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun SquareButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     OutlinedButton(onClick, modifier.heightIn(min = 56.dp), shape = ButtonShape) {
         Text(text, color = Ink, style = MaterialTheme.typography.labelLarge)
     }

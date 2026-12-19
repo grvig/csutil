@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     val link = LaptopLink(application)
     val optionStore = OptionStore(application)
+    val practiceLog = PracticeLog(application)
 
     // Debug builds also show unverified lineups, so they can be tested in the game.
     val boards = allBoards(loadMaps(application.assets, includeUnverified = BuildConfig.DEBUG))

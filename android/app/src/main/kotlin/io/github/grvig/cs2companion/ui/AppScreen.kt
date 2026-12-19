@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.grvig.cs2companion.MainViewModel
+import io.github.grvig.cs2companion.Throws
 import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.boardFor
 import io.github.grvig.cs2companion.lineups.favouritesFirst
@@ -44,6 +45,7 @@ fun AppScreen(viewModel: MainViewModel) {
     val match by link.match.collectAsStateWithLifecycle()
     val connected by link.connected.collectAsStateWithLifecycle()
     val options by viewModel.optionStore.options.collectAsStateWithLifecycle()
+    val throws by viewModel.practiceLog.throws.collectAsStateWithLifecycle()
     var showConnection by rememberSaveable { mutableStateOf(false) }
     val view = LocalView.current
     val context = LocalContext.current
@@ -74,7 +76,7 @@ fun AppScreen(viewModel: MainViewModel) {
             Message(nothingToShow(match, viewModel.boards))
         } else {
             var lineups = board.lineups
-            if (viewModel.pickedBoard == null) {
+            if (viewModel.pickedBoard == null && !options.practice) {
                 lineups = lineups.forMatch(match, options.hideMissing)
             }
             BoardView(
@@ -85,6 +87,14 @@ fun AppScreen(viewModel: MainViewModel) {
                 onSelect = viewModel::select,
                 onFavourite = { id, chosen ->
                     viewModel.optionStore.save(options.withFavourite(id, chosen))
+                },
+                practice = { lineup ->
+                    if (options.practice) {
+                        PracticeBar(
+                            throws[lineup.id] ?: Throws(),
+                            onChange = { viewModel.practiceLog.save(lineup.id, it) },
+                        )
+                    }
                 },
             )
         }

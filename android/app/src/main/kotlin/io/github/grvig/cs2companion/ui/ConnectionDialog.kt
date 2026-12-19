@@ -83,6 +83,11 @@ fun ConnectionDialog(
                     checked = options.hideMissing,
                     onChange = { onOptions(options.copy(hideMissing = it)) },
                 )
+                OptionSwitch(
+                    "Practice: count my throws",
+                    checked = options.practice,
+                    onChange = { onOptions(options.copy(practice = it)) },
+                )
             }
         },
         confirmButton = {

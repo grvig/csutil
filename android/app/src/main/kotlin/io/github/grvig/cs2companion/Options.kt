@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /** What the player chose on this phone. */
 data class Options(
     val hideMissing: Boolean = true,
+    val practice: Boolean = false,
     val favourites: Set<String> = emptySet(),
 ) {
     fun withFavourite(id: String, chosen: Boolean): Options {
@@ -30,6 +31,7 @@ class OptionStore(context: Context) {
         current.value = options
         preferences.edit {
             putBoolean("hideMissing", options.hideMissing)
+            putBoolean("practice", options.practice)
             putStringSet("favourites", options.favourites)
         }
     }
@@ -37,6 +39,7 @@ class OptionStore(context: Context) {
     private fun load(): Options =
         Options(
             hideMissing = preferences.getBoolean("hideMissing", true),
+            practice = preferences.getBoolean("practice", false),
             favourites = preferences.getStringSet("favourites", null).orEmpty().toSet(),
         )
 }
