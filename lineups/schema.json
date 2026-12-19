@@ -12,7 +12,8 @@
       "propertyNames": { "enum": ["T", "CT"] },
       "additionalProperties": { "$ref": "#/$defs/side" }
     },
-    "lineups": { "type": "array", "items": { "$ref": "#/$defs/lineup" } }
+    "lineups": { "type": "array", "items": { "$ref": "#/$defs/lineup" } },
+    "executes": { "type": "array", "items": { "$ref": "#/$defs/execute" } }
   },
   "$defs": {
     "side": {
@@ -69,6 +70,21 @@
         "postPlant": { "type": "boolean" },
         "source": { "type": ["string", "null"] },
         "verified": { "type": "boolean" }
+      }
+    },
+    "execute": {
+      "type": "object",
+      "required": ["name", "side", "lineups"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "side": { "enum": ["T", "CT"] },
+        "lineups": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 2,
+          "uniqueItems": true
+        }
       }
     },
     "numbers": { "type": "array", "items": { "type": "number" } },

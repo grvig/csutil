@@ -21,6 +21,21 @@ def check_spawn(lineup: dict[str, Any], spawns: list[dict[str, Any]]) -> list[st
     return []
 
 
+def check_executes(data: dict[str, Any]) -> list[str]:
+    errors = []
+    sides = {lineup["id"]: lineup["side"] for lineup in data["lineups"]}
+    names = set()
+    for execute in data.get("executes", []):
+        name = f"{execute['side']} execute {execute['name']}"
+        if name in names:
+            errors.append(f"{name}: name is used twice")
+        names.add(name)
+        for lineup in execute["lineups"]:
+            if sides.get(lineup) != execute["side"]:
+                errors.append(f"{name}: there is no {execute['side']} lineup {lineup}")
+    return errors
+
+
 def check_map(folder: Path, schema: dict[str, Any]) -> list[str]:
     try:
         data = json.loads((folder / "map.json").read_text(encoding="utf-8"))
@@ -58,6 +73,7 @@ def check_map(folder: Path, schema: dict[str, Any]) -> list[str]:
             if not (folder / image).is_file():
                 errors.append(f"{name}: {image} is missing")
 
+    errors += check_executes(data)
     for path in (folder / "images").glob("*.*"):
         if f"images/{path.name}" not in used_images:
             errors.append(f"images/{path.name} is not used by any lineup")

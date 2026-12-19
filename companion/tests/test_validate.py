@@ -104,5 +104,24 @@ def test_reports_repeats_and_unused_images(lineups: Path) -> None:
     ]
 
 
+def test_execute_groups_lineups_of_its_side(lineups: Path) -> None:
+    data = fake_map()
+    [window] = data["lineups"]
+    data["lineups"].append(window | {"id": "fake-t-stairs"})
+    execute: dict[str, Any] = {"name": "A hit", "side": "T"}
+    execute["lineups"] = [window["id"], "fake-t-stairs"]
+    data["executes"] = [execute]
+    save(lineups, data)
+    assert check_all(lineups) == []
+
+    execute["lineups"] = [window["id"], "fake-t-jungle"]
+    data["executes"] = [execute, execute | {"lineups": [window["id"], "fake-t-stairs"]}]
+    save(lineups, data)
+    assert check_all(lineups) == [
+        "fake: T execute A hit: there is no T lineup fake-t-jungle",
+        "fake: T execute A hit: name is used twice",
+    ]
+
+
 def test_real_data_is_valid() -> None:
     assert check_all(LINEUPS) == []

@@ -24,6 +24,7 @@ See how far each map is, with the spawns that still need a lineup:
 | `name` | Name shown in the app |
 | `sides` | `T`, `CT` or both. The app treats a missing side as unsupported. |
 | `lineups` | List of lineups, see below |
+| `executes` | Groups of lineups thrown together, see below. Can be left out. |
 
 Each side has:
 
@@ -58,6 +59,16 @@ priority first, then from the top of the map down, and left to right.
 
 Positions, descriptions and screenshots are always our own. A guide can tell us
 that a lineup exists and is credited in `source`, but nothing is copied from it.
+
+## Executes
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Short enough for a button, such as `A hit` |
+| `side` | `T` or `CT` |
+| `lineups` | The `id` of each lineup, in the order they are thrown |
+
+The app shows an execute once all of its lineups are verified.
 
 ## Recording a lineup
 
