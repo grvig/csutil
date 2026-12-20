@@ -36,7 +36,7 @@ import io.github.grvig.cs2companion.lineups.isPostPlant
 import io.github.grvig.cs2companion.lineups.selectExecute
 import io.github.grvig.cs2companion.lineups.selectSpawn
 
-private val ButtonShape = RoundedCornerShape(6.dp)
+val ButtonShape = RoundedCornerShape(6.dp)
 
 /**
  * The spawn picture, or the list for sides without one. After a tap, the chosen lineup
@@ -86,7 +86,7 @@ fun BoardView(
                             ExecuteButton(execute, pickExecute, Modifier.fillMaxWidth())
                         }
                         for (lineup in others) {
-                            LineupButton(lineup, pick, Modifier.fillMaxWidth())
+                            LineupButton(lineup, pick, Modifier.fillMaxWidth(), selection.execute)
                         }
                     }
                 }
@@ -102,7 +102,7 @@ fun BoardView(
                         ExecuteButton(execute, pickExecute)
                     }
                     for (lineup in others) {
-                        LineupButton(lineup, pick)
+                        LineupButton(lineup, pick, execute = selection.execute)
                     }
                 }
             }
@@ -150,11 +150,19 @@ private fun BoardContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                selectionTitle(board, selection),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.headlineMedium,
-            )
+            Column(Modifier.weight(1f)) {
+                if (selection.execute != null) {
+                    Text(
+                        selection.execute.name,
+                        color = InkQuiet,
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
+                Text(
+                    selectionTitle(board, selection),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+            }
             if (lineup != null) {
                 FavouriteButton(
                     chosen = lineup.id in favourites,
@@ -179,7 +187,18 @@ private fun selectionTitle(board: Board, selection: Selection): String {
     if (selection.lineup == null) {
         return "${board.sideData.spawnTarget}, spawn ${selection.spawn}"
     }
+    if (selection.execute != null) {
+        return stepLabel(selection.lineup, selection.execute)
+    }
     return listTitle(selection.lineup)
+}
+
+/** Numbers the lineups of an execute in the order they are thrown. */
+private fun stepLabel(lineup: Lineup, execute: Execute?): String {
+    if (execute == null) {
+        return lineup.target
+    }
+    return "${execute.lineups.indexOf(lineup.id) + 1}. ${lineup.target}"
 }
 
 /** Filled, so an execute stands out from the single lineups next to it. */
@@ -208,6 +227,7 @@ private fun LineupButton(
     lineup: Lineup,
     onPick: (Lineup) -> Unit,
     modifier: Modifier = Modifier,
+    execute: Execute? = null,
 ) {
     OutlinedButton(
         { onPick(lineup) },
@@ -217,7 +237,7 @@ private fun LineupButton(
     ) {
         GrenadeIcon(lineup.grenade)
         Spacer(Modifier.width(8.dp))
-        Text(lineup.target, color = Ink, style = MaterialTheme.typography.labelLarge)
+        Text(stepLabel(lineup, execute), color = Ink, style = MaterialTheme.typography.labelLarge)
     }
 }
 
