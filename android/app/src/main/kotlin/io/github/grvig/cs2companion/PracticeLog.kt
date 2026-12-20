@@ -44,6 +44,11 @@ class PracticeLog(context: Context) {
         preferences.edit { putString(id, throws.toText()) }
     }
 
+    fun delete(id: String) {
+        log.value -= id
+        preferences.edit { remove(id) }
+    }
+
     private fun load(): Map<String, Throws> =
         preferences.all.mapValues { (_, text) -> Throws.parse(text.toString()) }
 }

@@ -115,6 +115,13 @@ fun AppScreen(viewModel: MainViewModel) {
                             throws[lineup.id] ?: Throws(),
                             onChange = { viewModel.practiceLog.save(lineup.id, it) },
                         )
+                        if (ownLineups.any { it.lineup.id == lineup.id }) {
+                            OwnLineupBar(
+                                lineup,
+                                onVerified = { viewModel.setVerified(lineup, it) },
+                                onDelete = { viewModel.deleteOwn(lineup) },
+                            )
+                        }
                     }
                 },
             )

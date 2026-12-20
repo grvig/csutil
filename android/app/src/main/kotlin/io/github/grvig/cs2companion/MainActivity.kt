@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.grvig.cs2companion.lineups.Board
+import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.LineupImages
 import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.after
@@ -131,6 +132,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             pickBoard(draft.board)
             selection = Selection(lineup.spawn, lineup)
         }
+    }
+
+    /** Only for own lineups. The ones in the app are marked in the lineups folder. */
+    fun setVerified(lineup: Lineup, verified: Boolean) {
+        val saved = own.all.value.find { it.lineup.id == lineup.id } ?: return
+        val changed = saved.lineup.copy(verified = verified)
+        own.save(saved.copy(lineup = changed))
+        selection = selection.copy(lineup = changed)
+    }
+
+    fun deleteOwn(lineup: Lineup) {
+        selection = Selection()
+        own.delete(lineup.id)
+        practiceLog.delete(lineup.id)
+        optionStore.save(optionStore.options.value.withFavourite(lineup.id, chosen = false))
     }
 
     fun pickBoard(board: Board) {
