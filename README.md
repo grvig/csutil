@@ -15,6 +15,9 @@ it.
 Game State Integration does not say where a playing player is, so the tap is
 needed.
 
+There are no tested lineups in the repository yet. Only lineups that were thrown by
+hand in the game are shown during a match.
+
 ## Folders
 
 | Folder | Contents |
@@ -58,6 +61,27 @@ access to nearby devices, which is what lets the app reach the laptop.
 The app finds the laptop on its own when both are on the same network. If it does
 not, tap the connection status and type the address from the tray menu.
 
+## Using the app
+
+- Tap the map name to look at another map or side.
+- Once the round is live, lineups for grenades you do not have are hidden. This can
+  be turned off under the connection status.
+- The star keeps a lineup at the front of the lists.
+- When the bomb is planted, the app switches to post-plant lineups you can throw.
+- Practice mode, also under the connection status, shows untested lineups, counts how
+  many throws land and copies the `setpos` command for a server with cheats on.
+
+## Adding your own lineup
+
+1. On a local server, stand at the lineup, aim, and type `getpos` in the console.
+2. Get that line and two screenshots onto the phone: where you stand and where you
+   aim.
+3. Tap the connection status, then "Add a lineup".
+
+It opens in practice mode, marked as not verified. Tap "It works in the game" once you
+have landed it, and it shows up in matches too. Own lineups stay on the phone and are
+removed when the app is uninstalled.
+
 ## If the phone does not connect
 
 - **Windows Firewall.** If it blocks the program, the tray menu has an item to let
@@ -91,8 +115,7 @@ and send it a saved match from another:
 .venv\Scripts\python -m cs2_companion.replay tests\fixtures\handwritten_mirage.jsonl
 ```
 
-Debug builds of the app include a fake map and show unverified lineups. Release
-builds only show lineups marked as verified.
+Debug builds of the app include a fake map for trying things out.
 
 Lineup data is described in [lineups/README.md](lineups/README.md).
 

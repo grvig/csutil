@@ -72,13 +72,14 @@ The app shows an execute once all of its lineups are verified.
 
 ## Recording a lineup
 
-Record on a local offline server only. Close CS2 and start it from PowerShell, so
-the options last for this one launch:
+Record on a local offline server only. Close CS2 and start it with this command,
+then leave the window open until you have closed CS2 again:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Steam\steam.exe" -applaunch 730 -insecure -netconport 29000
+.venv\Scripts\python -m lineup_tools.start_game
 ```
 
+It adds `-insecure` for this one launch and puts your CS2 settings back afterwards.
 If you put `-insecure` in the Steam launch options instead, take it out afterwards.
 The tools below type into the console through that port. They refuse to run when CS2
 was started without `-insecure` or is not on a local server.
@@ -98,6 +99,24 @@ To use a `getpos` line and a screenshot you already have, add
 It is saved with `verified` set to `false`. Practice mode in the app shows it
 marked as not verified, so it can be tested. After you have landed it yourself, run
 `.venv\Scripts\python -m lineup_tools.verify LINEUP-ID`.
+
+## Workshop guides
+
+CS2 map guides from the Steam Workshop tell us which lineups exist. List the ones
+in the guides you are subscribed to:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.guides de_mirage
+```
+
+With the map loaded on a local server, throw their smokes to see which still land:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.try_guide de_mirage
+```
+
+Nothing is copied into `map.json`. A lineup that works still has to be recorded with
+our own position, pictures and wording, with the guide named in `source`.
 
 ## Searching for an aim
 
