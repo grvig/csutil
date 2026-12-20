@@ -101,8 +101,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         optionStore.save(options)
     }
 
-    fun startDraft() {
-        val board = pickedBoard ?: boardFor(link.match.value, everySide) ?: everySide.first()
+    /** Starts with the map on screen, or the one being played if it has no lineups yet. */
+    fun startDraft(shown: Board?) {
+        val board = shown ?: boardFor(link.match.value, everySide) ?: everySide.first()
         draftFailed = false
         draft = Draft(everySide.first { it.isSameAs(board) })
     }

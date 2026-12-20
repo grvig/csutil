@@ -45,12 +45,16 @@ private val typography = Typography(
 private val colors = darkColorScheme(
     primary = TerroristSand,
     onPrimary = Background,
+    secondaryContainer = Ink,
+    onSecondaryContainer = Background,
     background = Background,
     onBackground = Ink,
     surface = Surface,
     onSurface = Ink,
+    surfaceVariant = Line,
     onSurfaceVariant = InkQuiet,
     surfaceContainerHigh = Surface,
+    surfaceContainerHighest = Line,
     outline = Line,
 )
 

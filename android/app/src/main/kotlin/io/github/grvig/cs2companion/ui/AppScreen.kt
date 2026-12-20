@@ -141,7 +141,7 @@ fun AppScreen(viewModel: MainViewModel) {
             },
             onAddLineup = {
                 showConnection = false
-                viewModel.startDraft()
+                viewModel.startDraft(board)
             },
             onDismiss = { showConnection = false },
         )

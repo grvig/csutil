@@ -40,6 +40,7 @@ fun BoardPicker(boards: List<Board>, onPick: (Board) -> Unit, onDismiss: () -> U
                         Text(
                             name,
                             Modifier.weight(1f),
+                            color = Ink,
                             style = MaterialTheme.typography.titleLarge,
                         )
                         for (board in sides.sortedByDescending { it.side }) {

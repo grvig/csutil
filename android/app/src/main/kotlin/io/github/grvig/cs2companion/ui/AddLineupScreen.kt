@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,6 +51,17 @@ fun AddLineupScreen(
     onClose: () -> Unit,
 ) {
     BackHandler(onBack = onClose)
+    var pickingMap by rememberSaveable { mutableStateOf(false) }
+    if (pickingMap) {
+        BoardPicker(
+            sides,
+            onPick = {
+                pickingMap = false
+                onChange(draft.copy(board = it))
+            },
+            onDismiss = { pickingMap = false },
+        )
+    }
     val problem = draft.problem()
     Column(
         Modifier
@@ -56,9 +72,11 @@ fun AddLineupScreen(
         Arrangement.spacedBy(16.dp),
     ) {
         Text("New lineup", style = MaterialTheme.typography.headlineMedium)
-        Choice("Map", sides, draft.board, { "${it.map.name} ${it.side}" }) {
-            onChange(draft.copy(board = it))
-        }
+        SquareButton(
+            "${draft.board.map.name} ${draft.board.side}",
+            Modifier.fillMaxWidth(),
+            onClick = { pickingMap = true },
+        )
         Choice("Grenade", GRENADES, draft.grenade, ::grenadeLabel) {
             onChange(draft.copy(grenade = it))
         }
@@ -88,19 +106,19 @@ fun AddLineupScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SquareButton("Cancel", onClick = onClose)
-            Button(onSave, enabled = problem == null) { Text("Save") }
+            Button(onSave, Modifier.heightIn(min = 56.dp), enabled = problem == null, ButtonShape) { Text("Save") }
             Text(problem.orEmpty(), color = InkQuiet)
         }
     }
 }
 
 @Composable
-private fun <T> Choice(
+private fun Choice(
     label: String,
-    options: List<T>,
-    chosen: T,
-    name: (T) -> String,
-    onPick: (T) -> Unit,
+    options: List<String>,
+    chosen: String,
+    name: (String) -> String,
+    onPick: (String) -> Unit,
 ) {
     Column {
         Text(label, color = InkQuiet, style = MaterialTheme.typography.bodyMedium)
