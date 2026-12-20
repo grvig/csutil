@@ -44,7 +44,7 @@ fun ZoomedImage(path: String, onClose: () -> Unit) {
                     }
                 },
         ) {
-            val image = rememberAssetImage(path) ?: return@Box
+            val image = rememberPicture(path) ?: return@Box
             Image(
                 image,
                 contentDescription = null,

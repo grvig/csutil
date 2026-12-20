@@ -108,7 +108,7 @@ private fun Photo(label: String, path: String, modifier: Modifier, onClick: (Str
             style = MaterialTheme.typography.bodyMedium,
             overflow = TextOverflow.Ellipsis,
         )
-        val image = rememberAssetImage(path) ?: return@Column
+        val image = rememberPicture(path) ?: return@Column
         Image(
             image,
             contentDescription = label,
@@ -119,7 +119,7 @@ private fun Photo(label: String, path: String, modifier: Modifier, onClick: (Str
 }
 
 @Composable
-fun rememberAssetImage(path: String): ImageBitmap? {
+fun rememberPicture(path: String): ImageBitmap? {
     val assets = LocalContext.current.assets
     val image by produceState<ImageBitmap?>(null, path) {
         value = withContext(Dispatchers.IO) { readImage(assets, path) }
@@ -127,5 +127,10 @@ fun rememberAssetImage(path: String): ImageBitmap? {
     return image
 }
 
-private fun readImage(assets: AssetManager, path: String): ImageBitmap? =
-    assets.open(path).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+/** Our own pictures ship with the app. Those added on the phone have a full path. */
+private fun readImage(assets: AssetManager, path: String): ImageBitmap? {
+    if (path.startsWith("/")) {
+        return BitmapFactory.decodeFile(path)?.asImageBitmap()
+    }
+    return assets.open(path).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+}
