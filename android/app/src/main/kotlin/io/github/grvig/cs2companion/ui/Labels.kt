@@ -47,3 +47,5 @@ fun grenadeLabel(grenade: String): String =
         "he" -> "HE grenade"
         else -> grenade.replaceFirstChar { it.uppercase() }
     }
+
+fun clickLabel(click: String): String = click.replaceFirstChar { it.uppercase() }
