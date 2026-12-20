@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -50,18 +51,35 @@ fun AppScreen(viewModel: MainViewModel) {
     var showConnection by rememberSaveable { mutableStateOf(false) }
     val view = LocalView.current
     val context = LocalContext.current
-    val boards = viewModel.boards(options)
-    val board = viewModel.pickedBoard ?: boardFor(match, boards)
+    val ownLineups by viewModel.own.all.collectAsStateWithLifecycle()
+    val boards = remember(options.practice, ownLineups) { viewModel.boards(options, ownLineups) }
+    val picked = viewModel.pickedBoard?.let { picked -> boards.find { it.isSameAs(picked) } }
+    val board = picked ?: boardFor(match, boards)
 
     SideEffect { view.keepScreenOn = match.map != null }
     val allowed = rememberNetworkPermission()
     RunWhileVisible(link, allowed)
 
+    val draft = viewModel.draft
+    if (draft != null) {
+        Box(Modifier.fillMaxSize().background(Background).safeDrawingPadding()) {
+            AddLineupScreen(
+                draft,
+                viewModel.everySide,
+                failed = viewModel.draftFailed,
+                onChange = { viewModel.draft = it },
+                onSave = { viewModel.saveDraft(draft) },
+                onClose = { viewModel.draft = null },
+            )
+        }
+        return
+    }
+
     Column(Modifier.fillMaxSize().background(Background).safeDrawingPadding()) {
         StatusBar(
             side = board?.side ?: match.side,
             title = board?.map?.name ?: mapLabel(match.map.orEmpty()),
-            detail = detailLabel(match, browsing = viewModel.pickedBoard != null),
+            detail = detailLabel(match, browsing = picked != null),
             boards = boards,
             onPickBoard = viewModel::pickBoard,
             connection = connectionLabel(connected, allowed),
@@ -78,7 +96,7 @@ fun AppScreen(viewModel: MainViewModel) {
             Message(nothingToShow(match, boards))
         } else {
             var lineups = board.lineups
-            if (viewModel.pickedBoard == null && !options.practice) {
+            if (picked == null && !options.practice) {
                 lineups = lineups.forMatch(match, options.hideMissing)
             }
             BoardView(
@@ -113,6 +131,10 @@ fun AppScreen(viewModel: MainViewModel) {
             onUse = {
                 link.use(it)
                 showConnection = false
+            },
+            onAddLineup = {
+                showConnection = false
+                viewModel.startDraft()
             },
             onDismiss = { showConnection = false },
         )

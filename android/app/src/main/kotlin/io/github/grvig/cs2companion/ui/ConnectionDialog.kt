@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +39,7 @@ fun ConnectionDialog(
     options: Options,
     onOptions: (Options) -> Unit,
     onUse: (SavedLaptop) -> Unit,
+    onAddLineup: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var typed by rememberSaveable { mutableStateOf(saved?.address?.toString().orEmpty()) }
@@ -52,7 +55,10 @@ fun ConnectionDialog(
         onDismissRequest = onDismiss,
         title = { Text("Laptop") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                Arrangement.spacedBy(12.dp),
+            ) {
                 if (found.isEmpty()) {
                     Text("None found on this network.", color = InkQuiet)
                 }
@@ -88,6 +94,7 @@ fun ConnectionDialog(
                     checked = options.practice,
                     onChange = { onOptions(options.copy(practice = it)) },
                 )
+                SquareButton("Add a lineup", Modifier.fillMaxWidth(), onAddLineup)
             }
         },
         confirmButton = {

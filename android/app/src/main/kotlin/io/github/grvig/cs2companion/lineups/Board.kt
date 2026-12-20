@@ -4,6 +4,8 @@ import io.github.grvig.cs2companion.live.MatchState
 
 /** One side of one map, which is what the screen shows. */
 data class Board(val map: MapData, val side: String) {
+    fun isSameAs(other: Board): Boolean = map.map == other.map.map && side == other.side
+
     val sideData: SideData
         get() = map.sides.getValue(side)
 

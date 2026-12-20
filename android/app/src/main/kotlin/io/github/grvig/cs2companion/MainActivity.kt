@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.grvig.cs2companion.lineups.Board
+import io.github.grvig.cs2companion.lineups.LineupImages
 import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.after
 import io.github.grvig.cs2companion.lineups.allBoards
@@ -23,8 +24,14 @@ import io.github.grvig.cs2companion.lineups.loadMaps
 import io.github.grvig.cs2companion.lineups.onlyVerified
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
+import io.github.grvig.cs2companion.own.Draft
+import io.github.grvig.cs2companion.own.OwnLineup
+import io.github.grvig.cs2companion.own.OwnLineups
+import io.github.grvig.cs2companion.own.copyPicture
+import io.github.grvig.cs2companion.own.withOwn
 import io.github.grvig.cs2companion.ui.AppScreen
 import io.github.grvig.cs2companion.ui.AppTheme
+import java.io.IOException
 import kotlinx.coroutines.launch
 
 /** Keeps the connection and the chosen lineup when the phone is rotated. */
@@ -33,9 +40,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val optionStore = OptionStore(application)
     val practiceLog = PracticeLog(application)
 
+    val own = OwnLineups(application.filesDir.resolve("own"))
     private val maps = loadMaps(application.assets)
-    private val verifiedBoards = allBoards(maps.map { it.onlyVerified() })
-    private val everyBoard = allBoards(maps)
+
+    /** A new lineup can be for any side, also one without lineups yet. */
+    val everySide = maps.flatMap { map -> map.sides.keys.map { Board(map, it) } }
+
+    /** The new lineup being filled in, or null when the form is closed. */
+    var draft by mutableStateOf<Draft?>(null)
+
+    var draftFailed by mutableStateOf(false)
+        private set
 
     var selection by mutableStateOf(Selection())
         private set
@@ -58,16 +73,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Practice mode also shows unverified lineups, so they can be tested in the game. */
-    fun boards(options: Options): List<Board> {
+    fun boards(options: Options, ownLineups: List<OwnLineup>): List<Board> {
+        val complete = maps.map { it.withOwn(ownLineups) }
         if (options.practice) {
-            return everyBoard
+            return allBoards(complete)
         }
-        return verifiedBoards
+        return allBoards(complete.map { it.onlyVerified() })
     }
 
     private fun hasPostPlant(match: MatchState): Boolean {
         val options = optionStore.options.value
-        val lineups = boardFor(match, boards(options))?.lineups.orEmpty()
+        val lineups = boardFor(match, boards(options, own.all.value))?.lineups.orEmpty()
         return lineups.forMatch(match, options.hideMissing).isPostPlant()
     }
 
@@ -82,6 +98,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             selection = Selection()
         }
         optionStore.save(options)
+    }
+
+    fun startDraft() {
+        val board = pickedBoard ?: boardFor(link.match.value, everySide) ?: everySide.first()
+        draftFailed = false
+        draft = Draft(everySide.first { it.isSameAs(board) })
+    }
+
+    /** Opens the new lineup in practice mode, because it still has to be tested. */
+    fun saveDraft(draft: Draft) {
+        val stand = draft.stand ?: return
+        val aim = draft.aim ?: return
+        val id = "own-${System.currentTimeMillis()}"
+        // Closed right away, so a second tap cannot save it twice.
+        this.draft = null
+        val images = LineupImages(own.picture(id, "stand").path, own.picture(id, "aim").path)
+        viewModelScope.launch {
+            try {
+                val resolver = getApplication<Application>().contentResolver
+                copyPicture(resolver, stand, own.picture(id, "stand"))
+                copyPicture(resolver, aim, own.picture(id, "aim"))
+            } catch (_: IOException) {
+                own.delete(id)
+                this@MainViewModel.draft = draft
+                draftFailed = true
+                return@launch
+            }
+            val lineup = draft.toLineup(id, images)
+            own.save(OwnLineup(draft.board.map.map, lineup))
+            saveOptions(optionStore.options.value.copy(practice = true))
+            pickBoard(draft.board)
+            selection = Selection(lineup.spawn, lineup)
+        }
     }
 
     fun pickBoard(board: Board) {
