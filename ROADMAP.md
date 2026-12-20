@@ -1,6 +1,7 @@
 # Roadmap
 
-One version is finished and tested before the next one starts.
+The code for v1.1 to v2.2 was written before v1 was tested in real matches. A box is
+ticked when the code is done. Lineups are ticked once they are verified in the game.
 
 ## v1: Mirage T side
 
@@ -45,15 +46,51 @@ Lineup data
 Done when three real matches have been played with the phone only touched to tap
 a spawn.
 
+## v1.1: Mirage CT side
+
+- [x] Mirage CT spawns taken from the game files
+- [x] List of lineups for sides without a spawn picture
+- [x] Hide grenades that were not bought
+- [x] Favourites
+- [ ] Mirage CT lineups recorded and verified
+
+## v1.2: Post-plant mode
+
+- [x] Switch to post-plant lineups once the bomb is planted
+- [ ] Mirage molotov lineups recorded and verified
+
+## v1.3: Practice mode
+
+- [x] Copyable setpos commands
+- [x] Log of landed throws
+- [ ] Tried on a local server
+
+## v2: Other maps
+
+These are the other maps in the Active Duty pool, checked on 20 December 2026.
+
+- [x] Map picker
+- [x] Spawns of Ancient, Anubis, Cache, Dust II, Inferno and Nuke taken from the
+  game files
+- [ ] Ancient lineups
+- [ ] Anubis lineups
+- [ ] Cache lineups
+- [ ] Dust II lineups
+- [ ] Inferno lineups
+- [ ] Nuke lineups
+
+## v2.1: Executes
+
+- [x] Groups of lineups in the data and the app
+- [ ] First Mirage execute recorded and verified
+
+## v2.2: Own lineups
+
+- [x] Add a lineup on the phone from getpos output and two pictures
+- [ ] Tried on a real phone
+
 ## Later
 
-- v1.1: Mirage CT side, hide smokes that were not bought, favourites
-- v1.2: post-plant mode, switching to molotov lineups once the bomb is planted
-- v1.3: practice mode with copyable setpos commands and a log of landed throws
-- v2: the other maps one at a time: Ancient, Anubis, Cache, Dust II, Inferno and
-  Nuke, after checking the current Active Duty pool
-- v2.1: executes, which group several smokes
-- v2.2: add a lineup from getpos output and a screenshot
 - v3: find popular lineups from pro demos (optional)
 
 Not planned: accounts, community uploads and in-game overlays.
