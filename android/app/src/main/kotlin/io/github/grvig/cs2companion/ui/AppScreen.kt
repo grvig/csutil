@@ -50,7 +50,8 @@ fun AppScreen(viewModel: MainViewModel) {
     var showConnection by rememberSaveable { mutableStateOf(false) }
     val view = LocalView.current
     val context = LocalContext.current
-    val board = viewModel.pickedBoard ?: boardFor(match, viewModel.boards)
+    val boards = viewModel.boards(options)
+    val board = viewModel.pickedBoard ?: boardFor(match, boards)
 
     SideEffect { view.keepScreenOn = match.map != null }
     val allowed = rememberNetworkPermission()
@@ -61,7 +62,7 @@ fun AppScreen(viewModel: MainViewModel) {
             side = board?.side ?: match.side,
             title = board?.map?.name ?: mapLabel(match.map.orEmpty()),
             detail = detailLabel(match, browsing = viewModel.pickedBoard != null),
-            boards = viewModel.boards,
+            boards = boards,
             onPickBoard = viewModel::pickBoard,
             connection = connectionLabel(connected, allowed),
             connected = connected,
@@ -74,7 +75,7 @@ fun AppScreen(viewModel: MainViewModel) {
             },
         )
         if (board == null) {
-            Message(nothingToShow(match, viewModel.boards))
+            Message(nothingToShow(match, boards))
         } else {
             var lineups = board.lineups
             if (viewModel.pickedBoard == null && !options.practice) {
@@ -108,7 +109,7 @@ fun AppScreen(viewModel: MainViewModel) {
             saved = saved,
             found = found,
             options = options,
-            onOptions = viewModel.optionStore::save,
+            onOptions = viewModel::saveOptions,
             onUse = {
                 link.use(it)
                 showConnection = false

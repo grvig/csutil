@@ -64,11 +64,9 @@ data class LineupImages(val stand: String, val aim: String)
 
 private val mapJson = Json { ignoreUnknownKeys = true }
 
-fun parseMap(text: String, folder: String, includeUnverified: Boolean): MapData {
+fun parseMap(text: String, folder: String): MapData {
     val data = mapJson.decodeFromString<MapData>(text)
-    val lineups = data.lineups
-        .filter { it.verified || includeUnverified }
-        .map { it.copy(images = it.images.inFolder(folder)) }
+    val lineups = data.lineups.map { it.copy(images = it.images.inFolder(folder)) }
     return data.copy(lineups = lineups)
 }
 
@@ -76,10 +74,10 @@ private fun LineupImages.inFolder(folder: String): LineupImages =
     LineupImages("$folder/$stand", "$folder/$aim")
 
 /** Reads every folder with a map.json, so a new map needs no change here. */
-fun loadMaps(assets: AssetManager, includeUnverified: Boolean): List<MapData> {
+fun loadMaps(assets: AssetManager): List<MapData> {
     val folders = assets.list("").orEmpty().filter { "map.json" in assets.list(it).orEmpty() }
     return folders.map { folder ->
         val text = assets.open("$folder/map.json").bufferedReader().use { it.readText() }
-        parseMap(text, folder, includeUnverified)
+        parseMap(text, folder)
     }
 }

@@ -20,6 +20,7 @@ import io.github.grvig.cs2companion.lineups.boardFor
 import io.github.grvig.cs2companion.lineups.forMatch
 import io.github.grvig.cs2companion.lineups.isPostPlant
 import io.github.grvig.cs2companion.lineups.loadMaps
+import io.github.grvig.cs2companion.lineups.onlyVerified
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
 import io.github.grvig.cs2companion.ui.AppScreen
@@ -32,8 +33,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val optionStore = OptionStore(application)
     val practiceLog = PracticeLog(application)
 
-    // Debug builds also show unverified lineups, so they can be tested in the game.
-    val boards = allBoards(loadMaps(application.assets, includeUnverified = BuildConfig.DEBUG))
+    private val maps = loadMaps(application.assets)
+    private val verifiedBoards = allBoards(maps.map { it.onlyVerified() })
+    private val everyBoard = allBoards(maps)
 
     var selection by mutableStateOf(Selection())
         private set
@@ -55,13 +57,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Practice mode also shows unverified lineups, so they can be tested in the game. */
+    fun boards(options: Options): List<Board> {
+        if (options.practice) {
+            return everyBoard
+        }
+        return verifiedBoards
+    }
+
     private fun hasPostPlant(match: MatchState): Boolean {
-        val lineups = boardFor(match, boards)?.lineups.orEmpty()
-        return lineups.forMatch(match, optionStore.options.value.hideMissing).isPostPlant()
+        val options = optionStore.options.value
+        val lineups = boardFor(match, boards(options))?.lineups.orEmpty()
+        return lineups.forMatch(match, options.hideMissing).isPostPlant()
     }
 
     fun select(choice: Selection) {
         selection = choice
+    }
+
+    /** Starts over when practice mode changes, because that changes what can be shown. */
+    fun saveOptions(options: Options) {
+        if (options.practice != optionStore.options.value.practice) {
+            pickedBoard = null
+            selection = Selection()
+        }
+        optionStore.save(options)
     }
 
     fun pickBoard(board: Board) {

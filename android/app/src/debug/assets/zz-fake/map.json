@@ -87,7 +87,7 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false
+      "verified": true
     },
     {
       "id": "fake-window-2",
@@ -139,7 +139,7 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false
+      "verified": true
     },
     {
       "id": "fake-jungle",
@@ -165,7 +165,7 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false
+      "verified": true
     },
     {
       "id": "fake-ct-1",
@@ -191,7 +191,7 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false
+      "verified": true
     },
     {
       "id": "fake-ct-2",
@@ -217,7 +217,7 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false
+      "verified": true
     },
     {
       "id": "fake-ct-3",
@@ -243,7 +243,7 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false
+      "verified": true
     },
     {
       "id": "fake-ct-4",
@@ -269,7 +269,7 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false
+      "verified": true
     },
     {
       "id": "fake-post-1",
@@ -295,7 +295,7 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false,
+      "verified": true,
       "postPlant": true
     },
     {
@@ -322,8 +322,60 @@
         "aim": "images/aim.png"
       },
       "source": null,
-      "verified": false,
+      "verified": true,
       "postPlant": true
+    },
+    {
+      "id": "fake-stairs",
+      "map": "de_fake",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Fake stairs",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "crouch",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": true
+    },
+    {
+      "id": "fake-connector",
+      "map": "de_fake",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Fake connector",
+      "spawn": null,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "angle": [
+        0,
+        0
+      ],
+      "throw": "crouch",
+      "click": "left",
+      "instructions": "Fake lineup for trying out the app.",
+      "images": {
+        "stand": "images/stand.png",
+        "aim": "images/aim.png"
+      },
+      "source": null,
+      "verified": true
     }
   ],
   "executes": [
@@ -331,7 +383,9 @@
       "name": "Fake hit",
       "side": "T",
       "lineups": [
-        "fake-jungle"
+        "fake-stairs",
+        "fake-jungle",
+        "fake-connector"
       ]
     }
   ]

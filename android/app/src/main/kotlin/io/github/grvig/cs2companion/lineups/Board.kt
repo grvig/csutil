@@ -23,6 +23,8 @@ data class Board(val map: MapData, val side: String) {
             .toSet()
 }
 
+fun MapData.onlyVerified(): MapData = copy(lineups = lineups.filter { it.verified })
+
 /** Sides that only have spawn data so far are left out. */
 fun allBoards(maps: List<MapData>): List<Board> =
     maps.flatMap { map -> map.sides.keys.map { Board(map, it) } }

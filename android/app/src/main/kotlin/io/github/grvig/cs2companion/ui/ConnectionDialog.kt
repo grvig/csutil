@@ -84,7 +84,7 @@ fun ConnectionDialog(
                     onChange = { onOptions(options.copy(hideMissing = it)) },
                 )
                 OptionSwitch(
-                    "Practice: count my throws",
+                    "Practice: count throws and show untested lineups",
                     checked = options.practice,
                     onChange = { onOptions(options.copy(practice = it)) },
                 )

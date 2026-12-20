@@ -95,8 +95,9 @@ was started without `-insecure` or is not on a local server.
 To use a `getpos` line and a screenshot you already have, add
 `--getpos "GETPOS LINE"` and `--aim AIM.png`.
 
-It is saved with `verified` set to `false`. Debug builds of the app show it marked
-as not verified, so it can be tested. Set `verified` to `true` after that.
+It is saved with `verified` set to `false`. Practice mode in the app shows it
+marked as not verified, so it can be tested. After you have landed it yourself, run
+`.venv\Scripts\python -m lineup_tools.verify LINEUP-ID`.
 
 ## Searching for an aim
 

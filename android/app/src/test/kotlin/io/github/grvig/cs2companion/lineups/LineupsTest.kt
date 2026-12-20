@@ -21,14 +21,14 @@ private val FAKE_MAP = """{"map": "de_fake", "name": "Fake", "sides": {"T": {
     ${fakeLineup("jungle", "Jungle", null, true)}]}"""
 
 class LineupsTest {
-    private val map = parseMap(FAKE_MAP, "fake", includeUnverified = false)
+    private val map = parseMap(FAKE_MAP, "fake").onlyVerified()
     private val freeze = MatchState(map = "de_fake", side = "T", phase = "freezetime")
     private val live = freeze.copy(phase = "live")
 
     @Test
     fun hidesUnverifiedLineups() {
         assertEquals(listOf("window-1", "stairs-1", "jungle"), map.lineups.map { it.id })
-        assertEquals(4, parseMap(FAKE_MAP, "fake", includeUnverified = true).lineups.size)
+        assertEquals(4, parseMap(FAKE_MAP, "fake").lineups.size)
         assertEquals("fake/images/a.png", map.lineups.first().images.aim)
     }
 
@@ -116,7 +116,7 @@ class LineupsTest {
     @Test
     fun readsTheRealMirageFile() {
         val text = File("../../lineups/mirage/map.json").readText()
-        val mirage = parseMap(text, "mirage", includeUnverified = true)
+        val mirage = parseMap(text, "mirage")
         val numbers = mirage.sides.getValue("T").spawns.map { it.number }
         assertEquals((1..17).toList(), numbers)
     }
