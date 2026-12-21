@@ -53,8 +53,13 @@ fun AppScreen(viewModel: MainViewModel) {
     val context = LocalContext.current
     val ownLineups by viewModel.own.all.collectAsStateWithLifecycle()
     val boards = remember(options.practice, ownLineups) { viewModel.boards(options, ownLineups) }
-    val picked = viewModel.pickedBoard?.let { picked -> boards.find { it.isSameAs(picked) } }
-    val board = picked ?: boardFor(match, boards)
+    val matchBoard = boardFor(match, boards)
+    // Picking the board of the running match is the same as not picking one.
+    val picked =
+        viewModel.pickedBoard
+            ?.let { picked -> boards.find { it.isSameAs(picked) } }
+            ?.takeUnless { matchBoard != null && it.isSameAs(matchBoard) }
+    val board = picked ?: matchBoard
 
     SideEffect { view.keepScreenOn = match.map != null }
     val allowed = rememberNetworkPermission()
