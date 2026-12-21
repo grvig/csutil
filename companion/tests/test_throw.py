@@ -38,6 +38,13 @@ def test_reads_the_landing_from_the_server_log() -> None:
     assert ("setpos_exact 1216 -211 -160", "setang -60 -170.4 0") in game.sent
 
 
+def test_turns_noclip_off_before_every_throw() -> None:
+    game = FakeGame()
+    smoke(game, "stand")
+    teleport = ("setpos_exact 1216 -211 -160", "setang -60 -170.4 0")
+    assert game.sent.index(("noclip 0",)) < game.sent.index(teleport)
+
+
 def test_jump_and_release_are_sent_apart() -> None:
     game = FakeGame()
     smoke(game, "run jump")

@@ -74,6 +74,8 @@ def throw_smoke(game: Game, throw: Throw) -> Point | None:
     x, y, z = throw.position
     game.run("give weapon_smokegrenade", wait=0.3)
     game.run("slot8", wait=0.9)
+    # CS2 turns noclip on for a player placed inside a wall, and leaves it on.
+    game.run("noclip 0", wait=0)
     game.run(
         f"setpos_exact {x} {y} {z}", f"setang {throw.pitch} {throw.yaw} 0", wait=0.6
     )
