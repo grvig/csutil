@@ -31,21 +31,25 @@ def command_packet(command: str) -> bytes:
 
 def split_packets(data: bytes) -> tuple[str, bytes]:
     """Returns the printed text and the bytes of a packet that is still arriving."""
-    text = ""
-    while len(data) >= HEADER.size:
-        kind = data[:4]
+    # CS2 resends its whole console on connecting, so cutting the bytes after each
+    # packet would copy megabytes thousands of times.
+    texts = []
+    start = 0
+    while len(data) - start >= HEADER.size:
+        kind = data[start : start + 4]
         if kind == LONG_PACKET:
-            length = int.from_bytes(data[6:10], "big")
+            length = int.from_bytes(data[start + 6 : start + 10], "big")
         else:
-            length = int.from_bytes(data[8:10], "big")
+            length = int.from_bytes(data[start + 8 : start + 10], "big")
         if length < HEADER.size:
             raise ValueError(f"CS2 sent a packet that cannot be read: {kind!r}")
-        if len(data) < length:
+        if len(data) - start < length:
             break
         if kind == b"PRNT":
-            text += data[TEXT_START:length].rstrip(b"\0").decode("utf-8", "replace")
-        data = data[length:]
-    return text, data
+            text = data[start + TEXT_START : start + length].rstrip(b"\0")
+            texts.append(text.decode("utf-8", "replace"))
+        start += length
+    return "".join(texts), data[start:]
 
 
 def started_insecure() -> bool:
