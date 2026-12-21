@@ -139,9 +139,9 @@ For a new map, read its spawns first:
 .venv\Scripts\python -m lineup_tools.spawns de_mirage T --target Window
 ```
 
-To see which spawns CS2 really uses, count them over many restarts with a full team
-of bots:
+To see which spawns CS2 really uses, play quick rounds against bots and count where
+everyone starts:
 
 ```powershell
-.venv\Scripts\python -m lineup_tools.count_spawns de_mirage T --rounds 50
+.venv\Scripts\python -m lineup_tools.count_spawns de_mirage --rounds 30
 ```

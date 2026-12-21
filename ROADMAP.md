@@ -39,7 +39,7 @@ Lineup data
 - [x] Recording tool for getpos output and screenshots
 - [x] Real GSI payloads saved as fixtures
 - [x] Scripted throws and aim search on an offline server
-- [ ] Spawns CS2 really uses counted in the game
+- [x] Spawns CS2 really uses counted in the game
 - [ ] Window smoke recorded and verified for each T spawn
 - [ ] Other Mirage T smokes recorded and verified
 
