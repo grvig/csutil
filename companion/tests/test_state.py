@@ -19,6 +19,12 @@ def test_reads_a_freeze_time_payload() -> None:
     )
 
 
+def test_grenade_being_thrown_is_not_carried() -> None:
+    thrown = weapon("weapon_smokegrenade", "Grenade", ammo_reserve=0)
+    raw = payload(weapons=(GLOCK, thrown, FLASHES))
+    assert next_state(MatchState(), raw).grenades == {"flash": 2}
+
+
 @pytest.mark.parametrize(
     ("map_phase", "expected"),
     [("warmup", "warmup"), ("intermission", "halftime"), ("gameover", "gameover")],

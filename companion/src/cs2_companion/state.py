@@ -48,8 +48,9 @@ def read_grenades(player: dict[str, Any]) -> dict[str, int]:
     grenades: dict[str, int] = {}
     for weapon in section(player, "weapons").values():
         kind = GRENADES.get(weapon.get("name"))
-        if kind is not None:
-            count = int(weapon.get("ammo_reserve", 1))
+        count = int(weapon.get("ammo_reserve", 1))
+        # The grenade being thrown shows 0 until it leaves the hand.
+        if kind is not None and count > 0:
             grenades[kind] = grenades.get(kind, 0) + count
     return grenades
 
