@@ -125,7 +125,7 @@ private fun BoardContent(
     if (selection == Selection()) {
         if (hasSpawnPicture) {
             SpawnPicture(
-                board.sideData.spawns,
+                board.usedSpawns,
                 empty = board.spawnsWithoutLineup(),
                 onPick = { onSelect(board.map.selectSpawn(board.side, it)) },
                 modifier = modifier.fillMaxSize(),

@@ -24,7 +24,7 @@ data class Draft(
 ) {
     /** The first thing that still has to be fixed, or null when it can be saved. */
     fun problem(): String? {
-        val spawns = board.sideData.spawns.map { it.number.toString() }
+        val spawns = board.usedSpawns.map { it.number.toString() }
         return when {
             target.isBlank() -> "Say where it lands."
             spawn.isNotEmpty() && spawn !in spawns -> "There is no spawn $spawn."

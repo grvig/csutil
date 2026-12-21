@@ -17,7 +17,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
@@ -83,12 +82,6 @@ fun closestSpacing(spawns: List<Spawn>): Float {
 
 @Composable
 private fun SpawnMarker(spawn: Spawn, onPick: (Int) -> Unit, modifier: Modifier) {
-    // Spawns the game files rank lower are only outlined.
-    val main = spawn.priority == 0
-    var numberColor = Ink
-    if (main) {
-        numberColor = Background
-    }
     Box(
         modifier
             .clickable(
@@ -100,16 +93,16 @@ private fun SpawnMarker(spawn: Spawn, onPick: (Int) -> Unit, modifier: Modifier)
             .semantics { contentDescription = "Spawn ${spawn.number}" },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.matchParentSize()) { drawMarker(spawn.yaw, filled = main) }
+        Canvas(Modifier.matchParentSize()) { drawMarker(spawn.yaw) }
         Text(
             spawn.number.toString(),
-            color = numberColor,
+            color = Background,
             style = MaterialTheme.typography.headlineMedium,
         )
     }
 }
 
-private fun DrawScope.drawMarker(yaw: Float, filled: Boolean) {
+private fun DrawScope.drawMarker(yaw: Float) {
     val radius = size.minDimension * 0.38f
     val marker = Path().apply {
         addOval(Rect(center, radius))
@@ -122,11 +115,6 @@ private fun DrawScope.drawMarker(yaw: Float, filled: Boolean) {
     }
     // Game angles turn left from east. The screen turns right.
     rotate(-yaw) {
-        val shape = Path.combine(PathOperation.Union, marker, pointer)
-        if (filled) {
-            drawPath(shape, TerroristSand)
-        } else {
-            drawPath(shape, InkQuiet, style = Stroke(2.dp.toPx()))
-        }
+        drawPath(Path.combine(PathOperation.Union, marker, pointer), TerroristSand)
     }
 }

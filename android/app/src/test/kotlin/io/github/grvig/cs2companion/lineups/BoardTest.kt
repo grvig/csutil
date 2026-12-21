@@ -28,6 +28,13 @@ class BoardTest {
     }
 
     @Test
+    fun showsOnlyTheSpawnsCs2Uses() {
+        val spawns = listOf(Spawn(1, 0f, 0f, 0f, 0), Spawn(11, 0f, 0f, 0f, 1))
+        val map = MapData("de_five", "Five", mapOf("T" to SideData("Window", spawns)), emptyList())
+        assertEquals(listOf(1), Board(map, "T").usedSpawns.map { it.number })
+    }
+
+    @Test
     fun hasNothingForOtherMapsAndSides() {
         assertNull(boardFor(MatchState("de_three", side = "T"), boards))
         assertNull(boardFor(MatchState("de_one", side = "CT"), boards))

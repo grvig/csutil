@@ -36,7 +36,8 @@ Each side has:
 
 Spawn numbers are our own labels. CS2 does not number spawns. They go by
 priority first, then from the top of the map down, and left to right.
-`priority` comes from the game files.
+`priority` comes from the game files. The app only shows priority 0 spawns: over 30
+bot rounds on every map, CS2 never used the others in a 5 v 5 match.
 
 ## Lineups
 

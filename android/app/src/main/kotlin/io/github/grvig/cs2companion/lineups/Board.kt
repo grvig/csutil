@@ -19,8 +19,12 @@ data class Board(val map: MapData, val side: String) {
     fun lineupsOf(execute: Execute): List<Lineup> =
         execute.lineups.mapNotNull { id -> lineups.find { it.id == id } }
 
+    /** Counted over bot rounds on every map, CS2 never used a lower-priority spawn. */
+    val usedSpawns: List<Spawn>
+        get() = sideData.spawns.filter { it.priority == 0 }
+
     fun spawnsWithoutLineup(): Set<Int> =
-        sideData.spawns.map { it.number }
+        usedSpawns.map { it.number }
             .filter { map.selectSpawn(side, it).lineup == null }
             .toSet()
 }
