@@ -5,6 +5,8 @@ import io.github.grvig.cs2companion.lineups.MapData
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +35,20 @@ class OwnLineups(private val folder: File) {
         store(current.value.filter { it.lineup.id != id })
         picture(id, "stand").delete()
         picture(id, "aim").delete()
+    }
+
+    /** Packs a lineup with its pictures, for lineup_tools.add_own on the laptop. */
+    fun export(id: String, target: File) {
+        val own = current.value.first { it.lineup.id == id }
+        target.parentFile?.mkdirs()
+        ZipOutputStream(target.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("lineup.json"))
+            zip.write(json.encodeToString(own).toByteArray())
+            for (name in listOf("stand", "aim")) {
+                zip.putNextEntry(ZipEntry("$name.jpg"))
+                picture(id, name).inputStream().use { it.copyTo(zip) }
+            }
+        }
     }
 
     private fun store(lineups: List<OwnLineup>) {

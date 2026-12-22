@@ -3,6 +3,8 @@ package io.github.grvig.cs2companion.own
 import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.LineupImages
 import io.github.grvig.cs2companion.lineups.MapData
+import java.util.zip.ZipFile
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -52,6 +54,23 @@ class OwnLineupsTest {
         own.delete("own-1")
         assertEquals(emptyList<OwnLineup>(), OwnLineups(folder.root).all.value)
         assertFalse(own.picture("own-1", "aim").exists())
+    }
+
+    @Test
+    fun packsTheLineupWithItsPictures() {
+        val own = OwnLineups(folder.root)
+        own.save(fake)
+        own.picture("own-1", "stand").writeText("stand")
+        own.picture("own-1", "aim").writeText("aim")
+        val target = folder.root.resolve("shared/own-1.zip")
+        own.export("own-1", target)
+
+        val names = ZipFile(target).use { zip -> zip.entries().toList().map { it.name } }
+        assertEquals(listOf("lineup.json", "stand.jpg", "aim.jpg"), names)
+        val text = ZipFile(target).use { zip ->
+            zip.getInputStream(zip.getEntry("lineup.json")).reader().readText()
+        }
+        assertEquals(fake, Json.decodeFromString<OwnLineup>(text))
     }
 
     @Test
