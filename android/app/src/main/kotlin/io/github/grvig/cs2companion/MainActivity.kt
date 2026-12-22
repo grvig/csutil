@@ -1,6 +1,7 @@
 package io.github.grvig.cs2companion
 
 import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -29,11 +30,14 @@ import io.github.grvig.cs2companion.own.Draft
 import io.github.grvig.cs2companion.own.OwnLineup
 import io.github.grvig.cs2companion.own.OwnLineups
 import io.github.grvig.cs2companion.own.copyPicture
+import io.github.grvig.cs2companion.own.shareZip
 import io.github.grvig.cs2companion.own.withOwn
 import io.github.grvig.cs2companion.ui.AppScreen
 import io.github.grvig.cs2companion.ui.AppTheme
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Keeps the connection and the chosen lineup when the phone is rotated. */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -141,6 +145,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val changed = saved.lineup.copy(verified = verified)
         own.save(saved.copy(lineup = changed))
         selection = selection.copy(lineup = changed)
+    }
+
+    /** Shares the lineup as a zip, which lineup_tools.add_own adds on the laptop. */
+    fun shareOwn(context: Context, lineup: Lineup) {
+        val zip = context.cacheDir.resolve("shared/${lineup.id}.zip")
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { own.export(lineup.id, zip) }
+            shareZip(context, zip)
+        }
     }
 
     fun deleteOwn(lineup: Lineup) {

@@ -124,6 +124,7 @@ fun AppScreen(viewModel: MainViewModel) {
                             OwnLineupBar(
                                 lineup,
                                 onVerified = { viewModel.setVerified(lineup, it) },
+                                onShare = { viewModel.shareOwn(context, lineup) },
                                 onDelete = { viewModel.deleteOwn(lineup) },
                             )
                         }
