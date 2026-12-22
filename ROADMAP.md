@@ -87,6 +87,7 @@ These are the other maps in the Active Duty pool, checked on 20 December 2026.
 ## v2.2: Own lineups
 
 - [x] Add a lineup on the phone from getpos output and two pictures
+- [x] Share it from the phone and add it to the lineups folder on the laptop
 - [ ] Tried on a real phone
 
 ## Later

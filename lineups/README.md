@@ -101,6 +101,18 @@ It is saved with `verified` set to `false`. Practice mode in the app shows it
 marked as not verified, so it can be tested. After you have landed it yourself, run
 `.venv\Scripts\python -m lineup_tools.verify LINEUP-ID`.
 
+## Lineups from the phone
+
+A lineup added on the phone can be shared as a zip with its two pictures. Add it with:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.add_own own-1766384121000.zip
+```
+
+It gets an id like a recorded lineup and is saved as unverified, even if it was
+marked as working on the phone. If that id is already taken, pick another with
+`--id`. Delete the lineup on the phone afterwards, or it shows up twice.
+
 ## Workshop guides
 
 CS2 map guides from the Steam Workshop tell us which lineups exist. List the ones

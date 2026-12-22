@@ -82,6 +82,10 @@ It opens in practice mode, marked as not verified. Tap "It works in the game" on
 have landed it, and it shows up in matches too. Own lineups stay on the phone and are
 removed when the app is uninstalled.
 
+To keep one for good, tap "Share" and send the zip to the laptop, for example with
+Quick Share or a USB cable. Then add it to `lineups` from the `companion`
+folder, as described in [lineups/README.md](lineups/README.md#lineups-from-the-phone).
+
 ## If the phone does not connect
 
 - **Windows Firewall.** If it blocks the program, the tray menu has an item to let
