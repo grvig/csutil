@@ -82,6 +82,14 @@ then leave the window open until you have closed CS2 again:
 
 It adds `-insecure` for this one launch and puts your CS2 settings back afterwards.
 If you put `-insecure` in the Steam launch options instead, take it out afterwards.
+
+Steam's firewall rule lets the whole network reach CS2, and this console has no
+password. Block it for other devices once, in a terminal opened as administrator:
+
+```powershell
+netsh advfirewall firewall add rule name="CS2 console" dir=in action=block protocol=TCP localport=29000
+```
+
 The tools below type into the console through that port. They refuse to run when CS2
 was started without `-insecure` or is not on a local server.
 

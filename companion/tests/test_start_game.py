@@ -3,7 +3,16 @@ from pathlib import Path
 import pytest
 
 from lineup_tools import start_game
-from lineup_tools.start_game import read_settings, restore_settings, wait_for_cs2
+from lineup_tools.start_game import (
+    console_is_blocked,
+    read_settings,
+    restore_settings,
+    wait_for_cs2,
+)
+
+BLOCKED = (
+    "v2.33|Action=Block|Active=TRUE|Dir=In|Protocol=6|LPort=29000|Name=CS2 console|"
+)
 
 
 def test_changed_settings_are_put_back(tmp_path: Path) -> None:
@@ -19,6 +28,14 @@ def test_changed_settings_are_put_back(tmp_path: Path) -> None:
     assert restore_settings(settings) == [video]
     assert video.read_text() == "960"
     assert restore_settings(settings) == []
+
+
+def test_only_a_rule_for_everyone_blocks_the_console() -> None:
+    assert console_is_blocked(["v2.33|Action=Allow|Active=TRUE|Dir=In|", BLOCKED])
+    assert not console_is_blocked([])
+    assert not console_is_blocked([BLOCKED.replace("TRUE", "FALSE")])
+    assert not console_is_blocked([BLOCKED + r"App=C:\other.exe|"])
+    assert not console_is_blocked([BLOCKED + "Profile=Private|"])
 
 
 def test_waits_for_cs2_to_start(monkeypatch: pytest.MonkeyPatch) -> None:
