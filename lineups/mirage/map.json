@@ -360,6 +360,195 @@
       "postPlant": false,
       "source": null,
       "verified": false
+    },
+    {
+      "id": "mirage-t-ct-from-fence",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "CT from fence",
+      "spawn": null,
+      "position": [
+        1258.0,
+        -871.97,
+        -80.0
+      ],
+      "angle": [
+        -22.72,
+        -144.67
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Stand on the low wall where the iron fence ends. Aim at the left edge of the wall with the flowers, a bit below them.",
+      "images": {
+        "stand": "images/mirage-t-ct-from-fence-stand.webp",
+        "aim": "images/mirage-t-ct-from-fence-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-ct-from-ramp-corner",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "CT from ramp corner",
+      "spawn": null,
+      "position": [
+        1091.39,
+        -1012.65,
+        -195.22
+      ],
+      "angle": [
+        -29.79,
+        -143.86
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Stand at the corner of the brick wall. Aim at the top right corner of the small tower behind the scaffolding.",
+      "images": {
+        "stand": "images/mirage-t-ct-from-ramp-corner-stand.webp",
+        "aim": "images/mirage-t-ct-from-ramp-corner-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-stairs-from-ledge",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Stairs from ledge",
+      "spawn": null,
+      "position": [
+        814.97,
+        -1548.58,
+        -45.0
+      ],
+      "angle": [
+        -2.64,
+        -178.99
+      ],
+      "throw": "jump",
+      "click": "both",
+      "instructions": "Stand on the ledge by the wooden post. Aim at the upright gap in the bricks above the right side of the arch.",
+      "images": {
+        "stand": "images/mirage-t-stairs-from-ledge-stand.webp",
+        "aim": "images/mirage-t-stairs-from-ledge-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-stairs-from-step",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Stairs from step",
+      "spawn": null,
+      "position": [
+        1147.66,
+        -1183.94,
+        -143.04
+      ],
+      "angle": [
+        -41.19,
+        -165.2
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Stand on the step against the wall. Aim at the gap between the building and the first scaffolding pole, just above the ledge.",
+      "images": {
+        "stand": "images/mirage-t-stairs-from-step-stand.webp",
+        "aim": "images/mirage-t-stairs-from-step-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-jungle-from-ledge",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Jungle from ledge",
+      "spawn": null,
+      "position": [
+        815.97,
+        -1458.93,
+        -45.0
+      ],
+      "angle": [
+        -27.41,
+        -174.75
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Stand on the ledge by the middle pillar. Aim at the sky between the two bumps on the wall, level with the small palm's leaves.",
+      "images": {
+        "stand": "images/mirage-t-jungle-from-ledge-stand.webp",
+        "aim": "images/mirage-t-jungle-from-ledge-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-jungle-from-ramp-stairs",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Jungle from ramp stairs",
+      "spawn": null,
+      "position": [
+        460.97,
+        -1520.03,
+        -183.1
+      ],
+      "angle": [
+        -25.29,
+        -175.62
+      ],
+      "throw": "crouch",
+      "click": "left",
+      "instructions": "Crouch beside the stairs. Aim through the arch, left of the brick wall and between its two lower wooden stubs.",
+      "images": {
+        "stand": "images/mirage-t-jungle-from-ramp-stairs-stand.webp",
+        "aim": "images/mirage-t-jungle-from-ramp-stairs-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-palace-from-fence",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Palace from fence",
+      "spawn": null,
+      "position": [
+        1257.69,
+        -871.97,
+        -80.0
+      ],
+      "angle": [
+        -59.65,
+        -136.73
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Stand on the low wall where the iron fence ends. Aim at the sky right of the tall tower, level with the beam that sticks out of it.",
+      "images": {
+        "stand": "images/mirage-t-palace-from-fence-stand.webp",
+        "aim": "images/mirage-t-palace-from-fence-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
     }
   ]
 }
