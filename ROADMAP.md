@@ -21,7 +21,7 @@ Laptop program
 Android app
 
 - [x] Remember the laptop and reconnect
-- [ ] Find the laptop on its own, tested on a real phone
+- [x] Find the laptop on its own, tested on a real phone
 - [x] Type an address by hand
 - [x] Follow the match: map, side and round phase
 - [x] Numbered T spawn picture
@@ -88,7 +88,7 @@ These are the other maps in the Active Duty pool, checked on 20 December 2026.
 
 - [x] Add a lineup on the phone from getpos output and two pictures
 - [x] Share it from the phone and add it to the lineups folder on the laptop
-- [ ] Tried on a real phone
+- [x] Tried on a real phone
 
 ## Later
 
