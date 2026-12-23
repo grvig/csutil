@@ -847,5 +847,16 @@
       "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
       "verified": false
     }
+  ],
+  "executes": [
+    {
+      "name": "A hit",
+      "side": "T",
+      "lineups": [
+        "mirage-t-stairs-from-ledge",
+        "mirage-t-jungle-from-ledge",
+        "mirage-t-ct-from-fence"
+      ]
+    }
   ]
 }
