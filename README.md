@@ -15,8 +15,9 @@ it.
 Game State Integration does not say where a playing player is, so the tap is
 needed.
 
-There are no tested lineups in the repository yet. Only lineups that were thrown by
-hand in the game are shown during a match.
+Mirage has 21 recorded smokes, but none has been thrown by hand yet. Until then they
+only show in practice mode, because a match shows tested lineups only. To test them, see
+[lineups/README.md](lineups/README.md#recording-a-lineup).
 
 ## Folders
 

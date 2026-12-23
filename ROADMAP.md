@@ -63,7 +63,7 @@ a spawn.
 
 - [x] Copyable setpos commands
 - [x] Log of landed throws
-- [ ] Tried on a local server
+- [x] Tried on a local server
 
 ## v2: Other maps
 
