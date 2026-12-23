@@ -109,6 +109,16 @@ It is saved with `verified` set to `false`. Practice mode in the app shows it
 marked as not verified, so it can be tested. After you have landed it yourself, run
 `.venv\Scripts\python -m lineup_tools.verify LINEUP-ID`.
 
+To test many at once, load the map on a local server and run:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.review de_mirage
+```
+
+It stands you at each unverified lineup with the grenade in hand. Throw it by hand,
+then answer in the game chat: `y` when it landed, which marks it as verified, `n` to
+leave it, `r` to go back and try again, or `q` to stop.
+
 ## Lineups from the phone
 
 A lineup added on the phone can be shared as a zip with its two pictures. Add it with:
