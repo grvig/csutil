@@ -5,7 +5,8 @@ from tests.test_validate import fake_map
 def test_lists_spawns_without_a_verified_lineup() -> None:
     data = fake_map()
     spawn = data["sides"]["T"]["spawns"][0]
-    data["sides"]["T"]["spawns"] = [spawn, spawn | {"number": 9}]
+    unused = spawn | {"number": 12, "priority": 1}
+    data["sides"]["T"]["spawns"] = [spawn, spawn | {"number": 9}, unused]
     data["sides"]["T"]["spawnTarget"] = data["lineups"][0]["target"]
     data["lineups"][0]["verified"] = False
     target = data["lineups"][0]["target"]

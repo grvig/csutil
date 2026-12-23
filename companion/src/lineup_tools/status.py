@@ -20,7 +20,8 @@ def describe_side(data: dict[str, Any], side: str) -> str:
     missing = [
         str(spawn["number"])
         for spawn in data["sides"][side]["spawns"]
-        if spawn["number"] not in done
+        # CS2 never uses the others in a match, so the app does not show them.
+        if spawn["priority"] == 0 and spawn["number"] not in done
     ]
     if missing:
         text += f", no verified {target} from spawn {', '.join(missing)}"
