@@ -50,6 +50,9 @@ import kotlinx.coroutines.withContext
 // Low enough for both pictures to fit on a phone. A tap shows the whole picture.
 private const val PHOTO_SHAPE = 16f / 9
 
+// The crosshair is what matters in the aim picture, so it opens closer to it.
+private const val AIM_ZOOM = 2.5f
+
 /**
  * Where to aim, how to throw and where to stand, stacked or side by side. What does not
  * fit scrolls, so the pictures always get the full width. [extra] comes last.
@@ -78,7 +81,13 @@ fun LineupView(lineup: Lineup, modifier: Modifier = Modifier, extra: @Composable
             }
         }
     }
-    zoomed?.let { path -> ZoomedImage(path, onClose = { zoomed = null }) }
+    zoomed?.let { path ->
+        var startZoom = 1f
+        if (path == lineup.images.aim) {
+            startZoom = AIM_ZOOM
+        }
+        ZoomedImage(path, startZoom, onClose = { zoomed = null })
+    }
 }
 
 @Composable

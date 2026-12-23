@@ -21,10 +21,13 @@ import androidx.compose.ui.window.DialogProperties
 
 private const val MAX_ZOOM = 6f
 
-/** Fills the screen with one picture. Pinch and drag to look closer, tap to close. */
+/**
+ * Fills the screen with one picture, starting on its middle when [startZoom] is above 1.
+ * Pinch and drag to look around, tap to close.
+ */
 @Composable
-fun ZoomedImage(path: String, onClose: () -> Unit) {
-    var zoom by remember { mutableFloatStateOf(1f) }
+fun ZoomedImage(path: String, startZoom: Float, onClose: () -> Unit) {
+    var zoom by remember { mutableFloatStateOf(startZoom) }
     var shift by remember { mutableStateOf(Offset.Zero) }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
