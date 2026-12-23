@@ -34,3 +34,17 @@ def test_nothing_is_saved_without_an_offline_game(
     with pytest.raises(SystemExit):
         capture.main()
     assert list(tmp_path.iterdir()) == []
+
+
+def test_widescreen_keeps_the_middle() -> None:
+    picture = Image.new("RGB", (1280, 960))
+    picture.putpixel((640, 480), (255, 0, 0))
+    cut = capture.widescreen(picture)
+    assert cut.size == (1280, 720)
+    assert cut.getpixel((640, 360)) == (255, 0, 0)
+
+
+def test_the_spot_is_seen_from_a_few_steps_away() -> None:
+    place, look = capture.view_of_spot([100, 200, 64], 0)
+    assert place == "setpos 250.00 200.00 26.00"
+    assert look == "setang 30.96 -180.00 0"
