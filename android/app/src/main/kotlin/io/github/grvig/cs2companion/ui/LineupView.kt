@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.grvig.cs2companion.lineups.Lineup
@@ -122,17 +125,46 @@ private fun Photo(label: String, path: String, modifier: Modifier, onClick: (Str
         val image = rememberPicture(path)
         // Our own pictures always have the crosshair in the middle. Those added on the
         // phone can be cropped any way.
+        val centred = !path.startsWith("/")
         var scale = ContentScale.Fit
-        if (!path.startsWith("/")) {
+        if (centred) {
             scale = ContentScale.Crop
         }
         if (image != null) {
             Image(image, label, Modifier.fillMaxSize(), contentScale = scale)
+            if (centred && label == "Aim") {
+                CrosshairRing(Modifier.align(Alignment.Center))
+                CrosshairCloseUp(image, Modifier.align(Alignment.TopEnd))
+            }
         }
         Text(
             label,
             Modifier.background(Background).padding(horizontal = 8.dp, vertical = 2.dp),
             style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+/** Leads the eye to the crosshair, which is only a few pixels wide in the picture. */
+@Composable
+private fun CrosshairRing(modifier: Modifier) {
+    Canvas(modifier.size(28.dp)) {
+        drawCircle(Background, style = Stroke(5.dp.toPx()))
+        drawCircle(TerroristSand, style = Stroke(2.5.dp.toPx()))
+    }
+}
+
+/** The middle of the picture, enlarged. */
+@Composable
+private fun CrosshairCloseUp(image: ImageBitmap, modifier: Modifier) {
+    val side = image.width / 12
+    val corner = IntOffset((image.width - side) / 2, (image.height - side) / 2)
+    Canvas(modifier.size(96.dp).border(2.dp, Ink)) {
+        drawImage(
+            image,
+            srcOffset = corner,
+            srcSize = IntSize(side, side),
+            dstSize = IntSize(size.width.toInt(), size.height.toInt()),
         )
     }
 }
