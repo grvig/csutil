@@ -57,7 +57,9 @@ fun selectionDetail(selection: Selection): String {
     if (selection.execute != null) {
         parts += selection.execute.name
     }
-    if (selection.spawn != null) {
+    // A lineup picked from the list can be thrown from somewhere else than the spawn.
+    val elsewhere = selection.lineup != null && selection.lineup.spawn == null
+    if (selection.spawn != null && !elsewhere) {
         parts += "spawn ${selection.spawn}"
     }
     if (selection.lineup?.verified == false) {
