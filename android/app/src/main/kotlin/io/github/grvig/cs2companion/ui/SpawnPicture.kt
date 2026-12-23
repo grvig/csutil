@@ -27,20 +27,25 @@ import io.github.grvig.cs2companion.lineups.Spawn
 import kotlin.math.abs
 import kotlin.math.max
 
+private const val WORTH_TURNING = 1.25f
+
 /**
- * Draws the spawns where they are on the map, north up like the overview map. The
- * pointed edge of each marker shows which way that spawn faces. Spawns in [empty] have
- * no lineup yet and are dimmed.
+ * Draws the spawns where they are on the map, north up like the overview map unless a
+ * quarter turn fits the screen much better. The pointed edge of each marker shows which
+ * way that spawn faces. Spawns in [empty] have no lineup yet and are dimmed.
  */
 @Composable
 fun SpawnPicture(
-    spawns: List<Spawn>,
+    allSpawns: List<Spawn>,
     empty: Set<Int>,
     onPick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = remember(spawns) { closestSpacing(spawns) }
     BoxWithConstraints(modifier) {
+        val spawns = remember(allSpawns, maxWidth, maxHeight) {
+            turnedToFit(allSpawns, maxWidth.value, maxHeight.value)
+        }
+        val spacing = remember(spawns) { closestSpacing(spawns) }
         val left = spawns.minOf { it.x }
         val top = spawns.maxOf { it.y }
         val mapWidth = spawns.maxOf { it.x } - left + spacing
@@ -67,6 +72,22 @@ private fun markerAlpha(empty: Boolean): Float {
         return 0.45f
     }
     return 1f
+}
+
+/** Turns the map clockwise, so west is up, when that makes the markers much larger. */
+fun turnedToFit(spawns: List<Spawn>, width: Float, height: Float): List<Spawn> {
+    val turned = spawns.map { it.copy(x = it.y, y = -it.x, yaw = it.yaw - 90) }
+    if (fittingScale(turned, width, height) > fittingScale(spawns, width, height) * WORTH_TURNING) {
+        return turned
+    }
+    return spawns
+}
+
+private fun fittingScale(spawns: List<Spawn>, width: Float, height: Float): Float {
+    val spacing = closestSpacing(spawns)
+    val mapWidth = spawns.maxOf { it.x } - spawns.minOf { it.x } + spacing
+    val mapHeight = spawns.maxOf { it.y } - spawns.minOf { it.y } + spacing
+    return minOf(width / mapWidth, height / mapHeight)
 }
 
 /** The largest square tap target that fits around every spawn without overlapping. */
