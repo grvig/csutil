@@ -58,7 +58,8 @@ fun BoardView(
             board, lineups, favourites, selection, onSelect, onFavourite, practice, modifier,
         )
     }
-    val showsList = selection == Selection() && !startsFromSpawn(board, lineups)
+    val noChoice = selection == Selection() && startsFromSpawn(board, lineups)
+    val showsList = selection.lineup == null && !noChoice
     var others = emptyList<Lineup>()
     var executes = emptyList<Execute>()
     if (selection.execute != null) {
@@ -172,7 +173,20 @@ private fun BoardContent(
             SquareButton(startLabel, onClick = { onSelect(Selection()) })
         }
         if (lineup == null) {
-            Message("No verified lineup for this spawn yet.")
+            val elsewhere = lineups.besides(selection)
+            Text(
+                "No ${board.sideData.spawnTarget} lineup from here yet.",
+                color = InkQuiet,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            if (elsewhere.isNotEmpty()) {
+                LineupList(
+                    elsewhere,
+                    favourites,
+                    onPick = { onSelect(selection.copy(lineup = it)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         } else {
             LineupView(lineup, Modifier.weight(1f)) { practice(lineup) }
         }
