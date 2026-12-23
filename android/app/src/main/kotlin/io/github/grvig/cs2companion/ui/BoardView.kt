@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.Execute
@@ -145,23 +146,22 @@ private fun BoardContent(
         startLabel = "Spawns"
     }
     val lineup = selection.lineup
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                if (selection.execute != null) {
-                    Text(
-                        selection.execute.name,
-                        color = InkQuiet,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                }
                 Text(
                     selectionTitle(board, selection),
-                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.headlineSmall,
                 )
+                val detail = selectionDetail(selection)
+                if (detail.isNotEmpty()) {
+                    Text(detail, color = InkQuiet, style = MaterialTheme.typography.bodyMedium)
+                }
             }
             if (lineup != null) {
                 FavouriteButton(
@@ -174,8 +174,7 @@ private fun BoardContent(
         if (lineup == null) {
             Message("No verified lineup for this spawn yet.")
         } else {
-            LineupView(lineup, Modifier.weight(1f))
-            practice(lineup)
+            LineupView(lineup, Modifier.weight(1f)) { practice(lineup) }
         }
     }
 }
@@ -185,12 +184,9 @@ private fun startsFromSpawn(board: Board, lineups: List<Lineup>): Boolean =
 
 private fun selectionTitle(board: Board, selection: Selection): String {
     if (selection.lineup == null) {
-        return "${board.sideData.spawnTarget}, spawn ${selection.spawn}"
+        return board.sideData.spawnTarget.orEmpty()
     }
-    if (selection.execute != null) {
-        return stepLabel(selection.lineup, selection.execute)
-    }
-    return listTitle(selection.lineup)
+    return stepLabel(selection.lineup, selection.execute)
 }
 
 /** Numbers the lineups of an execute in the order they are thrown. */

@@ -4,15 +4,22 @@ import android.content.res.AssetManager
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,31 +36,42 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.grvig.cs2companion.lineups.Lineup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Where to stand, where to aim and how to throw, side by side or stacked. */
+// Low enough for both pictures to fit on a phone. A tap shows the whole picture.
+private const val PHOTO_SHAPE = 16f / 9
+
+/**
+ * Where to aim, how to throw and where to stand, stacked or side by side. What does not
+ * fit scrolls, so the pictures always get the full width. [extra] comes last.
+ */
 @Composable
-fun LineupView(lineup: Lineup, modifier: Modifier = Modifier) {
+fun LineupView(lineup: Lineup, modifier: Modifier = Modifier, extra: @Composable () -> Unit) {
     var zoomed by remember(lineup) { mutableStateOf<String?>(null) }
+    val scroll = remember(lineup.id) { ScrollState(0) }
+    val photo = Modifier.fillMaxWidth().aspectRatio(PHOTO_SHAPE)
     BoxWithConstraints(modifier) {
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
-                Photo("Aim", lineup.images.aim, Modifier.weight(3f)) { zoomed = it }
-                Column(Modifier.weight(2f).fillMaxHeight(), Arrangement.spacedBy(8.dp)) {
+                Photo("Aim", lineup.images.aim, Modifier.weight(3f).fillMaxHeight()) { zoomed = it }
+                Column(Modifier.weight(2f).verticalScroll(scroll), Arrangement.spacedBy(8.dp)) {
                     ThrowText(lineup)
-                    Photo("Stand", lineup.images.stand, Modifier.weight(1f)) { zoomed = it }
+                    Photo("Stand", lineup.images.stand, photo) { zoomed = it }
+                    extra()
                 }
             }
         } else {
-            Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(scroll), Arrangement.spacedBy(8.dp)) {
+                Photo("Aim", lineup.images.aim, photo) { zoomed = it }
                 ThrowText(lineup)
-                Photo("Aim", lineup.images.aim, Modifier.weight(1f)) { zoomed = it }
-                Photo("Stand", lineup.images.stand, Modifier.weight(1f)) { zoomed = it }
+                Photo("Stand", lineup.images.stand, photo) { zoomed = it }
+                extra()
             }
         }
     }
@@ -63,9 +81,6 @@ fun LineupView(lineup: Lineup, modifier: Modifier = Modifier) {
 @Composable
 private fun ThrowText(lineup: Lineup) {
     Column(Modifier.fillMaxWidth()) {
-        if (!lineup.verified) {
-            Text("Not verified", color = TerroristSand, style = MaterialTheme.typography.labelLarge)
-        }
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -73,6 +88,8 @@ private fun ThrowText(lineup: Lineup) {
             Text(
                 throwLabel(lineup.throwType),
                 Modifier.weight(1f, fill = false),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 40.sp),
                 style = MaterialTheme.typography.displaySmall,
             )
             MouseIcon(lineup.click)
@@ -101,19 +118,21 @@ private fun MouseIcon(click: String) {
 
 @Composable
 private fun Photo(label: String, path: String, modifier: Modifier, onClick: (String) -> Unit) {
-    Column(modifier) {
+    Box(modifier.clickable { onClick(path) }) {
+        val image = rememberPicture(path)
+        // Our own pictures always have the crosshair in the middle. Those added on the
+        // phone can be cropped any way.
+        var scale = ContentScale.Fit
+        if (!path.startsWith("/")) {
+            scale = ContentScale.Crop
+        }
+        if (image != null) {
+            Image(image, label, Modifier.fillMaxSize(), contentScale = scale)
+        }
         Text(
             label,
-            color = InkQuiet,
+            Modifier.background(Background).padding(horizontal = 8.dp, vertical = 2.dp),
             style = MaterialTheme.typography.bodyMedium,
-            overflow = TextOverflow.Ellipsis,
-        )
-        val image = rememberPicture(path) ?: return@Column
-        Image(
-            image,
-            contentDescription = label,
-            modifier = Modifier.fillMaxSize().clickable { onClick(path) },
-            alignment = Alignment.TopStart,
         )
     }
 }

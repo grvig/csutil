@@ -1,5 +1,6 @@
 package io.github.grvig.cs2companion.ui
 
+import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.live.MatchState
 
 /** Turns de_mirage into Mirage, for maps we have no data for. */
@@ -49,3 +50,18 @@ fun grenadeLabel(grenade: String): String =
     }
 
 fun clickLabel(click: String): String = click.replaceFirstChar { it.uppercase() }
+
+/** What goes under the title of a lineup, such as "Spawn 7, untested". */
+fun selectionDetail(selection: Selection): String {
+    val parts = mutableListOf<String>()
+    if (selection.execute != null) {
+        parts += selection.execute.name
+    }
+    if (selection.spawn != null) {
+        parts += "spawn ${selection.spawn}"
+    }
+    if (selection.lineup?.verified == false) {
+        parts += "untested"
+    }
+    return parts.joinToString(", ").replaceFirstChar { it.uppercase() }
+}
