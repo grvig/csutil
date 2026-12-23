@@ -549,6 +549,141 @@
       "postPlant": false,
       "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
       "verified": false
+    },
+    {
+      "id": "mirage-t-connector-from-t-spawn",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Connector from T spawn",
+      "spawn": null,
+      "position": [
+        1422.96,
+        36.47,
+        -104.0
+      ],
+      "angle": [
+        -19.95,
+        -158.18
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Stand beside the bin, against the wall. Aim at the rug, at the bottom right corner of its yellow middle.",
+      "images": {
+        "stand": "images/mirage-t-connector-from-t-spawn-stand.webp",
+        "aim": "images/mirage-t-connector-from-t-spawn-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-connector-from-top-mid",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Connector from Top Mid",
+      "spawn": null,
+      "position": [
+        502.97,
+        -64.03,
+        -96.55
+      ],
+      "angle": [
+        -14.24,
+        -147.24
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Stand in the corner by the white pillar. Aim at the satellite dish left of the blue house.",
+      "images": {
+        "stand": "images/mirage-t-connector-from-top-mid-stand.webp",
+        "aim": "images/mirage-t-connector-from-top-mid-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-window-from-top-mid",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Window from Top Mid",
+      "spawn": null,
+      "position": [
+        343.34,
+        -621.61,
+        -99.04
+      ],
+      "angle": [
+        -32.36,
+        179.46
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Stand between the boxes and the cart. Aim at the sky above the end of the pipe, level with the tip of the grey cover.",
+      "images": {
+        "stand": "images/mirage-t-window-from-top-mid-stand.webp",
+        "aim": "images/mirage-t-window-from-top-mid-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-top-mid-from-bin",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Top Mid from bin",
+      "spawn": null,
+      "position": [
+        1422.97,
+        36.47,
+        -104.0
+      ],
+      "angle": [
+        -42.25,
+        -160.74
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Stand beside the bin, against the wall. Aim at the top left end of the antenna on the red house.",
+      "images": {
+        "stand": "images/mirage-t-top-mid-from-bin-stand.webp",
+        "aim": "images/mirage-t-top-mid-from-bin-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-top-mid-from-wall",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Top Mid from wall",
+      "spawn": null,
+      "position": [
+        1422.94,
+        -367.96,
+        -104.0
+      ],
+      "angle": [
+        -44.09,
+        176.8
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Stand against the wall between the ledge and the pillar. Aim at the upper wire, just right of the antenna above the reed fence.",
+      "images": {
+        "stand": "images/mirage-t-top-mid-from-wall-stand.webp",
+        "aim": "images/mirage-t-top-mid-from-wall-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
     }
   ]
 }
