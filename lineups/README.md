@@ -94,16 +94,17 @@ The tools below type into the console through that port. They refuse to run when
 was started without `-insecure` or is not on a local server.
 
 1. Start a practice match on the map with cheats on.
-2. Take a screenshot of where to stand.
-3. Stand at the lineup, aim, and run this from the `companion` folder. CS2 has to be
-   visible, because the aim picture is taken from its window:
+2. Stand at the lineup, aim, and run this from the `companion` folder. CS2 has to be
+   visible, because both pictures are taken from its window. The camera flies a few
+   steps away for the picture of the spot. If something is in the way, run it again
+   with `--turn 90`, `--turn 180` or `--turn 270`:
 
 ```powershell
-.venv\Scripts\python -m lineup_tools.record de_mirage T Window --spawn SPAWN --stand STAND.png --throw jump --text "SHORT INSTRUCTIONS"
+.venv\Scripts\python -m lineup_tools.record de_mirage T Window --spawn SPAWN --throw jump --text "SHORT INSTRUCTIONS"
 ```
 
-To use a `getpos` line and a screenshot you already have, add
-`--getpos "GETPOS LINE"` and `--aim AIM.png`.
+To use a `getpos` line and screenshots you already have, add
+`--getpos "GETPOS LINE"`, `--stand STAND.png` and `--aim AIM.png`.
 
 It is saved with `verified` set to `false`. Practice mode in the app shows it
 marked as not verified, so it can be tested. After you have landed it yourself, run

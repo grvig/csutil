@@ -3,7 +3,7 @@
 Every lineup is saved as unverified. Set "verified" to true by hand once it has been
 tested in the game. See lineups/README.md for an example.
 
-Without --getpos or --aim, they are taken from a CS2 running on a local server.
+Without --getpos, --stand or --aim, they are taken from a CS2 running on a local server.
 """
 
 import argparse
@@ -16,7 +16,7 @@ from typing import Any
 
 from PIL import Image
 
-from lineup_tools.capture import capture
+from lineup_tools.capture import take_pictures
 from lineup_tools.game import Game, NotOffline
 from lineup_tools.validate import LINEUPS, check_all
 
@@ -78,17 +78,22 @@ def add_lineup(folder: Path, lineup: dict[str, Any], stand: Path, aim: Path) -> 
         print(f"{distance:.0f} units from spawn {lineup['spawn']}")
 
 
-def read_game(getpos: str | None, aim: Path | None, folder: Path) -> tuple[str, Path]:
+def read_game(
+    args: argparse.Namespace, folder: Path
+) -> tuple[list[float], list[float], Path, Path]:
     """Fills in whatever was not given from the running game."""
-    if getpos is not None and aim is not None:
-        return getpos, aim
+    if args.getpos and args.stand and args.aim:
+        position, angle = parse_getpos(args.getpos)
+        return position, angle, args.stand, args.aim
     with Game() as game:
-        if getpos is None:
-            getpos = game.run("getpos")
-        if aim is None:
-            aim = folder / "aim.png"
-            capture().save(aim)
-    return getpos, aim
+        position, angle = parse_getpos(args.getpos or game.run("getpos"))
+        crouch = args.throw == "crouch"
+        pictures = take_pictures(game, position, angle, args.turn, crouch)
+    stand = folder / "stand.png"
+    aim = folder / "aim.png"
+    pictures[0].save(stand)
+    pictures[1].save(aim)
+    return position, angle, args.stand or stand, args.aim or aim
 
 
 def main() -> None:
@@ -97,8 +102,14 @@ def main() -> None:
     parser.add_argument("side", choices=["T", "CT"])
     parser.add_argument("target", help="where it lands, such as Window")
     parser.add_argument("--getpos", help="the line CS2 printed")
-    parser.add_argument("--stand", type=Path, required=True, help="screenshot")
+    parser.add_argument("--stand", type=Path, help="screenshot")
     parser.add_argument("--aim", type=Path, help="screenshot")
+    parser.add_argument(
+        "--turn",
+        type=int,
+        default=0,
+        help="where the picture of the spot is taken from, in degrees off the aim",
+    )
     parser.add_argument("--throw", required=True)
     parser.add_argument("--click", default="left")
     parser.add_argument("--text", required=True, help="short instructions")
@@ -111,10 +122,9 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory() as folder:
         try:
-            getpos, aim = read_game(args.getpos, args.aim, Path(folder))
+            position, angle, stand, aim = read_game(args, Path(folder))
         except (NotOffline, OSError) as error:
             parser.exit(1, f"{error}\n")
-        position, angle = parse_getpos(getpos)
         lineup = {
             "id": args.id or make_id(args.map, args.side, args.target, args.spawn),
             "map": args.map,
@@ -132,7 +142,7 @@ def main() -> None:
             "source": args.source,
             "verified": False,
         }
-        add_lineup(LINEUPS / args.map.split("_", 1)[1], lineup, args.stand, aim)
+        add_lineup(LINEUPS / args.map.split("_", 1)[1], lineup, stand, aim)
     print(f"Saved {lineup['id']} as unverified")
     for mistake in check_all(LINEUPS):
         print(mistake)

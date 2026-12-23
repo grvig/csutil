@@ -1,5 +1,6 @@
 import json
 import shutil
+from argparse import Namespace
 from pathlib import Path
 from typing import Self
 
@@ -61,12 +62,18 @@ def test_missing_parts_come_from_the_game(
 ) -> None:
     monkeypatch.setattr("lineup_tools.record.Game", FakeGame)
     picture = Image.new("RGB", (1280, 720))
-    monkeypatch.setattr("lineup_tools.record.capture", lambda: picture)
-    getpos, aim = read_game(None, None, tmp_path)
-    assert parse_getpos(getpos) == ([1, 2, 3], [4, 5])
+    monkeypatch.setattr(
+        "lineup_tools.record.take_pictures", lambda *_: (picture, picture)
+    )
+    mine = tmp_path / "mine.png"
+    args = Namespace(getpos=None, stand=mine, aim=None, throw="jump", turn=0)
+    position, angle, stand, aim = read_game(args, tmp_path)
+    assert (position, angle) == ([1, 2, 3], [4, 5])
+    assert stand == mine
     assert aim.is_file()
 
 
 def test_given_parts_do_not_need_the_game(tmp_path: Path) -> None:
-    aim = tmp_path / "mine.png"
-    assert read_game("setpos 1 2 3;setang 4 5 0", aim, tmp_path)[1] == aim
+    mine = tmp_path / "mine.png"
+    args = Namespace(getpos="setpos 1 2 3;setang 4 5 0", stand=mine, aim=mine)
+    assert read_game(args, tmp_path) == ([1, 2, 3], [4, 5], mine, mine)
