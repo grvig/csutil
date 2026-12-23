@@ -684,6 +684,168 @@
       "postPlant": false,
       "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
       "verified": false
+    },
+    {
+      "id": "mirage-t-short-from-t-corner",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Short from T corner",
+      "spawn": null,
+      "position": [
+        1135.96,
+        647.95,
+        -196.8
+      ],
+      "angle": [
+        -34.49,
+        -161.39
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Stand in the brick corner. Aim at the sky just off the lower right corner of the red house's roof.",
+      "images": {
+        "stand": "images/mirage-t-short-from-t-corner-stand.webp",
+        "aim": "images/mirage-t-short-from-t-corner-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-short-from-t-gate",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Short from T gate",
+      "spawn": null,
+      "position": [
+        1359.67,
+        519.97,
+        -195.79
+      ],
+      "angle": [
+        -32.26,
+        -172.28
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Stand beside the open iron gate. Aim at the top right corner of the red house, behind the white one.",
+      "images": {
+        "stand": "images/mirage-t-short-from-t-gate-stand.webp",
+        "aim": "images/mirage-t-short-from-t-gate-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-short-from-apartments",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Short from apartments",
+      "spawn": null,
+      "position": [
+        -80.28,
+        869.08,
+        -72.0
+      ],
+      "angle": [
+        -57.53,
+        -138.63
+      ],
+      "throw": "crouch",
+      "click": "left",
+      "instructions": "Crouch just inside, against the brick wall. Aim at the sky below the left edge of the satellite dish.",
+      "images": {
+        "stand": "images/mirage-t-short-from-apartments-stand.webp",
+        "aim": "images/mirage-t-short-from-apartments-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-market-from-apartments",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Market from apartments",
+      "spawn": null,
+      "position": [
+        -160.03,
+        887.95,
+        -71.67
+      ],
+      "angle": [
+        -50.24,
+        -146.76
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Stand in the corner outside the doorway. Aim at the nearest top corner of the tower.",
+      "images": {
+        "stand": "images/mirage-t-market-from-apartments-stand.webp",
+        "aim": "images/mirage-t-market-from-apartments-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-t-edward-from-apartments",
+      "map": "de_mirage",
+      "side": "T",
+      "grenade": "smoke",
+      "target": "Edward from apartments",
+      "spawn": null,
+      "position": [
+        -605.97,
+        615.9,
+        -15.8
+      ],
+      "angle": [
+        -72.39,
+        -171.59
+      ],
+      "throw": "stand",
+      "click": "left",
+      "instructions": "Stand against the red wall below the window. Aim at the sky between the tip of the thin pole and the roof corner below it.",
+      "images": {
+        "stand": "images/mirage-t-edward-from-apartments-stand.webp",
+        "aim": "images/mirage-t-edward-from-apartments-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
+    },
+    {
+      "id": "mirage-ct-ramp-from-ct-spawn",
+      "map": "de_mirage",
+      "side": "CT",
+      "grenade": "smoke",
+      "target": "Ramp from CT spawn",
+      "spawn": null,
+      "position": [
+        -2026.38,
+        -2029.97,
+        -237.55
+      ],
+      "angle": [
+        -23.69,
+        14.87
+      ],
+      "throw": "jump",
+      "click": "left",
+      "instructions": "Stand in the corner beside the armoured car. Aim at the white ledge on the blue house, above its first bracket from the left.",
+      "images": {
+        "stand": "images/mirage-ct-ramp-from-ct-spawn-stand.webp",
+        "aim": "images/mirage-ct-ramp-from-ct-spawn-aim.webp"
+      },
+      "postPlant": false,
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834885115",
+      "verified": false
     }
   ]
 }
