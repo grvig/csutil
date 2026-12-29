@@ -40,4 +40,12 @@ fun List<Lineup>.forMatch(match: MatchState, hideMissing: Boolean): List<Lineup>
 fun List<Lineup>.byArea(): Map<String?, List<Lineup>> =
     groupBy { it.area }.toSortedMap(nullsLast(naturalOrder()))
 
+/** Targets start with the place, such as "Window from Top Mid". */
+fun List<Lineup>.landingAt(place: String?): List<Lineup> {
+    if (place == null) {
+        return emptyList()
+    }
+    return filter { it.target == place || it.target.startsWith("$place from ") }
+}
+
 fun List<Lineup>.isPostPlant(): Boolean = isNotEmpty() && all { it.postPlant }

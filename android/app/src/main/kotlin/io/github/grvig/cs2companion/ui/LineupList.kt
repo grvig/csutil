@@ -21,13 +21,14 @@ import androidx.compose.ui.unit.dp
 import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.byArea
 
-/** Every lineup as a tall row, for sides that do not start from the spawn picture. */
+/** Every lineup as a tall row, with the ones in [first] above the parts of the map. */
 @Composable
 fun LineupList(
     lineups: List<Lineup>,
     favourites: Set<String>,
     onPick: (Lineup) -> Unit,
     modifier: Modifier = Modifier,
+    first: List<Lineup> = emptyList(),
 ) {
     if (lineups.isEmpty()) {
         Message("You have no grenades with a lineup here.")
@@ -38,7 +39,10 @@ fun LineupList(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        val areas = lineups.byArea()
+        items(first, key = { it.id }) { lineup ->
+            LineupRow(lineup, lineup.id in favourites, onPick)
+        }
+        val areas = (lineups - first.toSet()).byArea()
         for ((area, group) in areas) {
             if (area != null && areas.size > 1) {
                 item(span = { GridItemSpan(maxLineSpan) }) { AreaHeading(area) }

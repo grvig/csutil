@@ -110,6 +110,15 @@ class LineupsTest {
     }
 
     @Test
+    fun findsLineupsForTheSamePlace() {
+        val (window, stairs, jungle) = map.lineups
+        val fromMid = stairs.copy(target = "Window from Top Mid")
+        val lineups = listOf(jungle, fromMid, window, jungle.copy(target = "Windowsill"))
+        assertEquals(listOf(fromMid, window), lineups.landingAt("Window"))
+        assertEquals(emptyList<Lineup>(), lineups.landingAt(null))
+    }
+
+    @Test
     fun choiceLastsUntilTheNextRound() {
         val chosen = map.selectSpawn("T", 1)
         assertEquals(chosen, chosen.after(freeze, freeze.copy(grenades = mapOf("smoke" to 1))))

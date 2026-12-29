@@ -45,6 +45,7 @@ import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.besides
 import io.github.grvig.cs2companion.lineups.byArea
 import io.github.grvig.cs2companion.lineups.isPostPlant
+import io.github.grvig.cs2companion.lineups.landingAt
 import io.github.grvig.cs2companion.lineups.selectExecute
 import io.github.grvig.cs2companion.lineups.selectSpawn
 
@@ -204,8 +205,13 @@ private fun BoardContent(
         }
         if (lineup == null) {
             val elsewhere = lineups.besides(selection)
+            val sameTarget = elsewhere.landingAt(board.sideData.spawnTarget)
+            var text = "No ${board.sideData.spawnTarget} lineup from here yet."
+            if (sameTarget.isNotEmpty()) {
+                text += " These are thrown from somewhere else, the same target first."
+            }
             Text(
-                "No ${board.sideData.spawnTarget} lineup from here yet.",
+                text,
                 color = InkQuiet,
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -215,6 +221,7 @@ private fun BoardContent(
                     favourites,
                     onPick = { onSelect(selection.copy(lineup = it)) },
                     modifier = Modifier.weight(1f),
+                    first = sameTarget,
                 )
             }
         } else {
