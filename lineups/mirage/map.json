@@ -381,6 +381,11 @@
         -22.72,
         -144.67
       ],
+      "landing": [
+        -938.0,
+        -2425.0,
+        -166.0
+      ],
       "throw": "jump",
       "click": "left",
       "instructions": "Stand on the low wall where the iron fence ends. Aim at the left edge of the wall with the flowers, a bit below them.",
@@ -408,6 +413,11 @@
       "angle": [
         -29.79,
         -143.86
+      ],
+      "landing": [
+        -880.0,
+        -2428.0,
+        -109.0
       ],
       "throw": "jump",
       "click": "left",
@@ -437,6 +447,11 @@
         -2.64,
         -178.99
       ],
+      "landing": [
+        -467.0,
+        -1571.0,
+        -38.0
+      ],
       "throw": "jump",
       "click": "both",
       "instructions": "Stand on the ledge by the wooden post. Aim at the upright gap in the bricks above the right side of the arch.",
@@ -464,6 +479,11 @@
       "angle": [
         -41.19,
         -165.2
+      ],
+      "landing": [
+        -450.0,
+        -1606.0,
+        -38.0
       ],
       "throw": "stand",
       "click": "left",
@@ -493,6 +513,11 @@
         -27.41,
         -174.75
       ],
+      "landing": [
+        -667.0,
+        -1619.0,
+        -170.0
+      ],
       "throw": "stand",
       "click": "left",
       "instructions": "Stand on the ledge by the middle pillar. Aim at the sky between the two bumps on the wall, level with the small palm's leaves.",
@@ -520,6 +545,11 @@
       "angle": [
         -25.29,
         -175.62
+      ],
+      "landing": [
+        -742.0,
+        -1621.0,
+        -170.0
       ],
       "throw": "crouch",
       "click": "left",
@@ -549,6 +579,11 @@
         -59.65,
         -136.73
       ],
+      "landing": [
+        -11.0,
+        -2067.0,
+        -38.0
+      ],
       "throw": "jump",
       "click": "left",
       "instructions": "Stand on the low wall where the iron fence ends. Aim at the sky right of the tall tower, level with the beam that sticks out of it.",
@@ -576,6 +611,11 @@
       "angle": [
         -19.95,
         -158.18
+      ],
+      "landing": [
+        -620.0,
+        -885.0,
+        -254.0
       ],
       "throw": "jump",
       "click": "left",
@@ -605,6 +645,11 @@
         -14.24,
         -147.24
       ],
+      "landing": [
+        -665.0,
+        -900.0,
+        -246.0
+      ],
       "throw": "stand",
       "click": "left",
       "instructions": "Stand in the corner by the white pillar. Aim at the satellite dish left of the blue house.",
@@ -632,6 +677,11 @@
       "angle": [
         -32.36,
         179.46
+      ],
+      "landing": [
+        -1189.0,
+        -606.0,
+        -166.0
       ],
       "throw": "stand",
       "click": "left",
@@ -661,6 +711,11 @@
         -42.25,
         -160.74
       ],
+      "landing": [
+        76.0,
+        -484.0,
+        -176.0
+      ],
       "throw": "stand",
       "click": "left",
       "instructions": "Stand beside the bin, against the wall. Aim at the top left end of the antenna on the red house.",
@@ -688,6 +743,11 @@
       "angle": [
         -44.09,
         176.8
+      ],
+      "landing": [
+        -35.0,
+        -465.0,
+        -166.0
       ],
       "throw": "stand",
       "click": "left",
@@ -717,6 +777,11 @@
         -34.49,
         -161.39
       ],
+      "landing": [
+        -786.0,
+        -112.0,
+        -166.0
+      ],
       "throw": "jump",
       "click": "left",
       "instructions": "Stand in the brick corner. Aim at the sky just off the lower right corner of the red house's roof.",
@@ -744,6 +809,11 @@
       "angle": [
         -32.26,
         -172.28
+      ],
+      "landing": [
+        -1175.0,
+        163.0,
+        -169.0
       ],
       "throw": "jump",
       "click": "left",
@@ -773,6 +843,11 @@
         -57.53,
         -138.63
       ],
+      "landing": [
+        -1086.0,
+        207.0,
+        -171.0
+      ],
       "throw": "crouch",
       "click": "left",
       "instructions": "Crouch just inside, against the brick wall. Aim at the sky below the left edge of the satellite dish.",
@@ -800,6 +875,11 @@
       "angle": [
         -50.24,
         -146.76
+      ],
+      "landing": [
+        -1949.0,
+        -341.0,
+        -166.0
       ],
       "throw": "jump",
       "click": "left",
@@ -829,6 +909,11 @@
         -72.39,
         -171.59
       ],
+      "landing": [
+        -1444.0,
+        460.0,
+        -166.0
+      ],
       "throw": "stand",
       "click": "left",
       "instructions": "Stand against the red wall below the window. Aim at the sky between the tip of the thin pole and the roof corner below it.",
@@ -856,6 +941,11 @@
       "angle": [
         -23.69,
         14.87
+      ],
+      "landing": [
+        355.0,
+        -1445.0,
+        -174.0
       ],
       "throw": "jump",
       "click": "left",
