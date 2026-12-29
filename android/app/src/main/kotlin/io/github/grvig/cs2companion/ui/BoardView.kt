@@ -22,8 +22,16 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -35,11 +43,13 @@ import io.github.grvig.cs2companion.lineups.Execute
 import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.besides
+import io.github.grvig.cs2companion.lineups.byArea
 import io.github.grvig.cs2companion.lineups.isPostPlant
 import io.github.grvig.cs2companion.lineups.selectExecute
 import io.github.grvig.cs2companion.lineups.selectSpawn
 
 val ButtonShape = RoundedCornerShape(6.dp)
+private const val FEW_BUTTONS = 4
 
 /**
  * The spawn picture, or the list for sides without one. After a tap, the chosen lineup
@@ -74,6 +84,15 @@ fun BoardView(
             executes = board.executes
         }
     }
+    // Too many buttons to look through while playing, so they can be narrowed down.
+    var areas = emptyList<String>()
+    if (others.size > FEW_BUTTONS && selection.execute == null) {
+        areas = others.byArea().keys.filterNotNull()
+    }
+    var area by rememberSaveable(board.map.map, board.side) { mutableStateOf<String?>(null) }
+    if (area in areas) {
+        others = others.filter { it.area == area }
+    }
     val pickExecute = { execute: Execute -> onSelect(board.selectExecute(execute)) }
     val pick = { lineup: Lineup -> onSelect(selection.copy(lineup = lineup)) }
     BackHandler(enabled = selection != Selection()) { onSelect(Selection()) }
@@ -86,6 +105,9 @@ fun BoardView(
                         Modifier.width(150.dp).verticalScroll(rememberScrollState()),
                         Arrangement.spacedBy(8.dp),
                     ) {
+                        if (areas.size > 1) {
+                            AreaButtons(areas, area, Modifier.fillMaxWidth()) { area = it }
+                        }
                         for (execute in executes) {
                             ExecuteButton(execute, pickExecute, Modifier.fillMaxWidth())
                         }
@@ -98,8 +120,13 @@ fun BoardView(
         } else {
             Column(Modifier.fillMaxSize()) {
                 content(Modifier.weight(1f))
+                if (areas.size > 1) {
+                    AreaButtons(areas, area, Modifier.padding(top = 8.dp)) { area = it }
+                }
+                // Keyed, so another area starts from its first button.
+                val scroll = key(area) { rememberScrollState() }
                 Row(
-                    Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                    Modifier.horizontalScroll(scroll).padding(vertical = 8.dp),
                     Arrangement.spacedBy(8.dp),
                 ) {
                     for (execute in executes) {
@@ -212,6 +239,39 @@ private fun stepLabel(lineup: Lineup, execute: Execute?): String {
         return lineup.target
     }
     return "${execute.lineups.indexOf(lineup.id) + 1}. ${lineup.target}"
+}
+
+/** Shows the lineups of one part of the map. Tapping it again shows all of them. */
+@Composable
+private fun AreaButtons(
+    areas: List<String>,
+    chosen: String?,
+    modifier: Modifier,
+    onChange: (String?) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow(modifier) {
+        for ((index, area) in areas.withIndex()) {
+            SegmentedButton(
+                selected = area == chosen,
+                onClick = {
+                    if (area == chosen) {
+                        onChange(null)
+                    } else {
+                        onChange(area)
+                    }
+                },
+                shape = SegmentedButtonDefaults.itemShape(index, areas.size, ButtonShape),
+                modifier = Modifier.heightIn(min = 56.dp),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = Ink,
+                    activeContentColor = Background,
+                ),
+                icon = {},
+            ) {
+                Text(area, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
 }
 
 /** Filled, so an execute stands out from the single lineups next to it. */

@@ -67,6 +67,7 @@ not, tap the connection status and type the address from the tray menu.
 - Tap the map name to look at another map or side.
 - Once the round is live, lineups for grenades you do not have are hidden. This can
   be turned off under the connection status.
+- With many lineups, the `A`, `B` and `Mid` buttons show only that part of the map.
 - The lists are sorted by part of the map. The star keeps a lineup at the front of its
   part.
 - When the bomb is planted, the app switches to post-plant lineups you can throw.
