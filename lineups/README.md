@@ -101,7 +101,7 @@ was started without `-insecure` or is not on a local server.
    with `--turn 90`, `--turn 180` or `--turn 270`:
 
 ```powershell
-.venv\Scripts\python -m lineup_tools.record de_mirage T Window --spawn SPAWN --throw jump --text "SHORT INSTRUCTIONS"
+.venv\Scripts\python -m lineup_tools.record de_mirage T Window --area Mid --spawn SPAWN --throw jump --text "SHORT INSTRUCTIONS"
 ```
 
 To use a `getpos` line and screenshots you already have, add

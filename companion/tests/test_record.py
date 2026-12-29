@@ -7,6 +7,7 @@ from typing import Self
 import pytest
 from PIL import Image
 
+from lineup_tools import record
 from lineup_tools.record import add_lineup, make_id, parse_getpos, read_game
 from lineup_tools.validate import LINEUPS, check_all
 from tests.test_validate import fake_map
@@ -77,3 +78,27 @@ def test_given_parts_do_not_need_the_game(tmp_path: Path) -> None:
     mine = tmp_path / "mine.png"
     args = Namespace(getpos="setpos 1 2 3;setang 4 5 0", stand=mine, aim=mine)
     assert read_game(args, tmp_path) == ([1, 2, 3], [4, 5], mine, mine)
+
+
+def test_command_saves_everything_it_is_told(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    folder = tmp_path / "fake"
+    folder.mkdir()
+    shutil.copy(LINEUPS / "schema.json", tmp_path)
+    data = fake_map()
+    data["lineups"] = []
+    (folder / "map.json").write_text(json.dumps(data), encoding="utf-8")
+    picture = tmp_path / "picture.png"
+    Image.new("RGB", (1280, 720)).save(picture)
+    command = "record de_fake T Stairs --area A --throw jump --text Test"
+    command += f" --stand {picture} --aim {picture} --getpos"
+    monkeypatch.setattr(record, "LINEUPS", tmp_path)
+    monkeypatch.setattr("sys.argv", [*command.split(), "setpos 1 2 3;setang 4 5 0"])
+    record.main()
+    data = json.loads((folder / "map.json").read_text(encoding="utf-8"))
+    [saved] = data["lineups"]
+    assert saved["area"] == "A"
+    assert saved["position"] == [1, 2, 3]
+    assert saved["verified"] is False
+    assert check_all(tmp_path) == []
