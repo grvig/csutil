@@ -52,6 +52,7 @@
         "side": { "enum": ["T", "CT"] },
         "grenade": { "enum": ["smoke", "flash", "he", "molotov", "decoy"] },
         "target": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "area": { "type": "string", "minLength": 1, "maxLength": 12 },
         "spawn": { "type": ["integer", "null"] },
         "position": { "$ref": "#/$defs/numbers", "minItems": 3, "maxItems": 3 },
         "angle": { "$ref": "#/$defs/numbers", "minItems": 2, "maxItems": 2 },

@@ -47,6 +47,7 @@ bot rounds on every map, CS2 never used the others in a 5 v 5 match.
 | `map`, `side` | Same values as above |
 | `grenade` | `smoke`, `flash`, `he`, `molotov` or `decoy` |
 | `target` | Where it lands, short enough for a button |
+| `area` | Part of the map it is for, such as `A`, `Mid` or `B`. The app groups its lists by it. Can be left out. |
 | `spawn` | Spawn number, or `null` if it is not thrown from spawn |
 | `position` | `x`, `y` and `z` from `getpos` |
 | `angle` | Pitch and yaw from `getpos` |
