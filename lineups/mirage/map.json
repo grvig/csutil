@@ -286,6 +286,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Window",
+      "area": "Mid",
       "spawn": 7,
       "position": [
         1216.0,
@@ -313,6 +314,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Window",
+      "area": "Mid",
       "spawn": 10,
       "position": [
         1296.0,
@@ -340,6 +342,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Window",
+      "area": "Mid",
       "spawn": 3,
       "position": [
         1216.0,
@@ -367,6 +370,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "CT from fence",
+      "area": "A",
       "spawn": null,
       "position": [
         1258.0,
@@ -394,6 +398,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "CT from ramp corner",
+      "area": "A",
       "spawn": null,
       "position": [
         1091.39,
@@ -421,6 +426,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Stairs from ledge",
+      "area": "A",
       "spawn": null,
       "position": [
         814.97,
@@ -448,6 +454,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Stairs from step",
+      "area": "A",
       "spawn": null,
       "position": [
         1147.66,
@@ -475,6 +482,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Jungle from ledge",
+      "area": "A",
       "spawn": null,
       "position": [
         815.97,
@@ -502,6 +510,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Jungle from ramp stairs",
+      "area": "A",
       "spawn": null,
       "position": [
         460.97,
@@ -529,6 +538,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Palace from fence",
+      "area": "A",
       "spawn": null,
       "position": [
         1257.69,
@@ -556,6 +566,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Connector from T spawn",
+      "area": "Mid",
       "spawn": null,
       "position": [
         1422.96,
@@ -583,6 +594,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Connector from Top Mid",
+      "area": "Mid",
       "spawn": null,
       "position": [
         502.97,
@@ -610,6 +622,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Window from Top Mid",
+      "area": "Mid",
       "spawn": null,
       "position": [
         343.34,
@@ -637,6 +650,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Top Mid from bin",
+      "area": "Mid",
       "spawn": null,
       "position": [
         1422.97,
@@ -664,6 +678,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Top Mid from wall",
+      "area": "Mid",
       "spawn": null,
       "position": [
         1422.94,
@@ -691,6 +706,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Short from T corner",
+      "area": "Mid",
       "spawn": null,
       "position": [
         1135.96,
@@ -718,6 +734,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Short from T gate",
+      "area": "B",
       "spawn": null,
       "position": [
         1359.67,
@@ -745,6 +762,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Short from apartments",
+      "area": "B",
       "spawn": null,
       "position": [
         -80.28,
@@ -772,6 +790,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Market from apartments",
+      "area": "B",
       "spawn": null,
       "position": [
         -160.03,
@@ -799,6 +818,7 @@
       "side": "T",
       "grenade": "smoke",
       "target": "Edward from apartments",
+      "area": "B",
       "spawn": null,
       "position": [
         -605.97,
@@ -826,6 +846,7 @@
       "side": "CT",
       "grenade": "smoke",
       "target": "Ramp from CT spawn",
+      "area": "A",
       "spawn": null,
       "position": [
         -2026.38,
