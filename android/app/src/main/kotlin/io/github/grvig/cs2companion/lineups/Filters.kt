@@ -36,4 +36,8 @@ fun List<Lineup>.forMatch(match: MatchState, hideMissing: Boolean): List<Lineup>
     return others
 }
 
+/** Parts of the map in a fixed order, so a lineup is always found in the same place. */
+fun List<Lineup>.byArea(): Map<String?, List<Lineup>> =
+    groupBy { it.area }.toSortedMap(nullsLast(naturalOrder()))
+
 fun List<Lineup>.isPostPlant(): Boolean = isNotEmpty() && all { it.postPlant }

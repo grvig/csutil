@@ -102,6 +102,14 @@ class LineupsTest {
     }
 
     @Test
+    fun areasKeepTheirOrder() {
+        val (window, stairs, jungle) = map.lineups
+        val lineups = listOf(window.copy(area = "Mid"), stairs, jungle.copy(area = "A"))
+        assertEquals(listOf("A", "Mid", null), lineups.byArea().keys.toList())
+        assertEquals(listOf(stairs), lineups.byArea()[null])
+    }
+
+    @Test
     fun choiceLastsUntilTheNextRound() {
         val chosen = map.selectSpawn("T", 1)
         assertEquals(chosen, chosen.after(freeze, freeze.copy(grenades = mapOf("smoke" to 1))))

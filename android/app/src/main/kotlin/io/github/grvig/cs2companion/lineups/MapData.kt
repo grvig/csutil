@@ -47,6 +47,7 @@ data class Lineup(
     val position: List<Double> = emptyList(),
     val angle: List<Double> = emptyList(),
     val postPlant: Boolean = false,
+    val area: String? = null,
 )
 
 /** Console command that stands at the lineup, for a server with sv_cheats 1. */

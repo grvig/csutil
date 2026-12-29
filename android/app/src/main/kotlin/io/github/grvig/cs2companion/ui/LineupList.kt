@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.HorizontalDivider
@@ -17,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.grvig.cs2companion.lineups.Lineup
+import io.github.grvig.cs2companion.lineups.byArea
 
 /** Every lineup as a tall row, for sides that do not start from the spawn picture. */
 @Composable
@@ -35,31 +38,52 @@ fun LineupList(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        items(lineups, key = { it.id }) { lineup ->
-            Column(Modifier.clickable { onPick(lineup) }) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 72.dp),
-                    Arrangement.spacedBy(12.dp),
-                    Alignment.CenterVertically,
-                ) {
-                    GrenadeIcon(lineup.grenade)
-                    Text(
-                        listTitle(lineup),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    if (lineup.id in favourites) {
-                        Star(filled = true)
-                    }
-                    Text(
-                        throwLabel(lineup.throwType),
-                        color = InkQuiet,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                HorizontalDivider(color = Line)
+        val areas = lineups.byArea()
+        for ((area, group) in areas) {
+            if (area != null && areas.size > 1) {
+                item(span = { GridItemSpan(maxLineSpan) }) { AreaHeading(area) }
+            }
+            items(group, key = { it.id }) { lineup ->
+                LineupRow(lineup, lineup.id in favourites, onPick)
             }
         }
+    }
+}
+
+@Composable
+private fun AreaHeading(area: String) {
+    Text(
+        area,
+        Modifier.padding(top = 16.dp),
+        color = InkQuiet,
+        style = MaterialTheme.typography.titleLarge,
+    )
+}
+
+@Composable
+private fun LineupRow(lineup: Lineup, favourite: Boolean, onPick: (Lineup) -> Unit) {
+    Column(Modifier.clickable { onPick(lineup) }) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 72.dp),
+            Arrangement.spacedBy(12.dp),
+            Alignment.CenterVertically,
+        ) {
+            GrenadeIcon(lineup.grenade)
+            Text(
+                listTitle(lineup),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            if (favourite) {
+                Star(filled = true)
+            }
+            Text(
+                throwLabel(lineup.throwType),
+                color = InkQuiet,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        HorizontalDivider(color = Line)
     }
 }
 
