@@ -51,6 +51,7 @@ bot rounds on every map, CS2 never used the others in a 5 v 5 match.
 | `spawn` | Spawn number, or `null` if it is not thrown from spawn |
 | `position` | `x`, `y` and `z` from `getpos` |
 | `angle` | Pitch and yaw from `getpos` |
+| `landing` | `x`, `y` and `z` of the place where the smoke went off when it was measured. Can be left out. |
 | `throw` | `stand`, `crouch`, `walk`, `run`, `jump` or `run jump` |
 | `click` | `left`, `right` or `both` mouse buttons |
 | `instructions` | One or two short sentences, at most 140 characters |

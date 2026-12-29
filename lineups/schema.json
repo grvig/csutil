@@ -56,6 +56,7 @@
         "spawn": { "type": ["integer", "null"] },
         "position": { "$ref": "#/$defs/numbers", "minItems": 3, "maxItems": 3 },
         "angle": { "$ref": "#/$defs/numbers", "minItems": 2, "maxItems": 2 },
+        "landing": { "$ref": "#/$defs/numbers", "minItems": 3, "maxItems": 3 },
         "throw": { "enum": ["stand", "crouch", "walk", "run", "jump", "run jump"] },
         "click": { "enum": ["left", "right", "both"] },
         "instructions": { "type": "string", "minLength": 1, "maxLength": 140 },
