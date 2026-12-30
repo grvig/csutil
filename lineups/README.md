@@ -159,6 +159,16 @@ With the map loaded on a local server, throw their smokes to see which still lan
 .venv\Scripts\python -m lineup_tools.try_guide de_mirage
 ```
 
+To find our own aim for the ones that land, in the middle of every aim that works:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.measure de_mirage
+```
+
+It prints the command that stands you there with that aim, ready for
+`lineup_tools.record`, and keeps the results in `data/measured`, which is not part of
+the repository.
+
 Nothing is copied into `map.json`. A lineup that works still has to be recorded with
 our own position, pictures and wording, with the guide named in `source`.
 
