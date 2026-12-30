@@ -42,3 +42,15 @@ def test_asks_first(map_file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("builtins.input", lambda _: "y")
     verify.main()
     assert is_verified(map_file)
+
+
+def test_a_wrong_id_does_not_stop_the_others(
+    map_file: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(verify, "LINEUPS", map_file.parents[1])
+    monkeypatch.setattr("sys.argv", ["verify", "unknown", LINEUP])
+    monkeypatch.setattr("builtins.input", lambda _: "y")
+    with pytest.raises(SystemExit):
+        verify.main()
+    assert is_verified(map_file)
+    assert "There is no lineup unknown" in capsys.readouterr().err
