@@ -2,7 +2,10 @@
 
 import asyncio
 import ctypes
+import os
 import threading
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import pystray
@@ -12,9 +15,12 @@ from pystray import Menu, MenuItem
 from cs2_companion import APP_NAME
 from cs2_companion.discovery import Announcer
 from cs2_companion.firewall import ask_to_fix, is_phone_allowed
+from cs2_companion.recording import Recorder
 from cs2_companion.server import CompanionServer
+from cs2_companion.settings import SETTINGS_FILE
 from cs2_companion.startup import set_start_with_windows, starts_with_windows
 
+RECORDINGS = SETTINGS_FILE.parent / "recordings"
 PHASES = {
     "warmup": "warmup",
     "freezetime": "freeze time",
@@ -61,11 +67,21 @@ def draw_icon() -> Image.Image:
     return image
 
 
+def recording_path(folder: Path, now: datetime) -> Path:
+    return folder / f"{now:%Y-%m-%d %H-%M-%S}.jsonl"
+
+
 class Tray:
-    def __init__(self, server: CompanionServer, announcer: Announcer) -> None:
+    def __init__(
+        self,
+        server: CompanionServer,
+        announcer: Announcer,
+        recorder: Recorder | None = None,
+    ) -> None:
         self.server = server
         self.announcer = announcer
         self.phone_allowed = True
+        self.recorder = recorder
         self.icon: Any = pystray.Icon(APP_NAME, draw_icon(), APP_NAME, self.menu())
         server.on_change = self.refresh
 
@@ -81,6 +97,16 @@ class Tray:
                 visible=lambda _: not self.phone_allowed,
             ),
             MenuItem(
+                "Record match data to a file",
+                self.toggle_recording,
+                checked=lambda _: self.recorder is not None,
+            ),
+            MenuItem(
+                "Show recordings",
+                lambda _: os.startfile(RECORDINGS),
+                visible=lambda _: RECORDINGS.exists(),
+            ),
+            MenuItem(
                 "Start with Windows",
                 lambda _, item: set_start_with_windows(not item.checked),
                 checked=lambda _: starts_with_windows(),
@@ -91,6 +117,15 @@ class Tray:
     def refresh(self) -> None:
         self.icon.title = f"{APP_NAME}\n{match_text(self.server)}"
         self.icon.update_menu()
+
+    def toggle_recording(self) -> None:
+        if self.recorder is None:
+            self.recorder = Recorder(recording_path(RECORDINGS, datetime.now()))
+            self.server.on_payload = self.recorder.record
+        else:
+            self.recorder.close()
+            self.recorder = None
+        self.refresh()
 
     def fix_firewall(self) -> None:
         ask_to_fix()

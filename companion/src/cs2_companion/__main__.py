@@ -82,11 +82,13 @@ def main() -> None:
 
     announcer = Announcer(PHONE_PORT)
     server = CompanionServer(settings.token)
+    recorder = None
     if args.record is not None:
-        server.on_payload = Recorder(args.record).record
+        recorder = Recorder(args.record)
+        server.on_payload = recorder.record
     service = run(server, announcer)
     if not args.console:
-        Tray(server, announcer).run(service, notice)
+        Tray(server, announcer, recorder).run(service, notice)
         return
 
     server.on_change = lambda: print_status(server, announcer)

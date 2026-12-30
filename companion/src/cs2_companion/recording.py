@@ -1,6 +1,7 @@
 """Saves GSI payloads with everything private taken out."""
 
 import json
+import threading
 import time
 from pathlib import Path
 from typing import Any, TextIO
@@ -16,6 +17,8 @@ class Recorder:
         self.file: TextIO = path.open("w", encoding="utf-8", newline="\n")
         self.started: float | None = None
         self.fake_ids: dict[str, str] = {}
+        # The tray closes the file from another thread than the one that writes it.
+        self.lock = threading.Lock()
 
     def record(self, payload: dict[str, Any]) -> None:
         now = time.monotonic()
@@ -25,8 +28,10 @@ class Recorder:
             "seconds": round(now - self.started, 2),
             "payload": self.scrub(payload),
         }
-        self.file.write(json.dumps(line) + "\n")
-        self.file.flush()
+        with self.lock:
+            if not self.file.closed:
+                self.file.write(json.dumps(line) + "\n")
+                self.file.flush()
 
     def scrub(self, payload: dict[str, Any]) -> dict[str, Any]:
         clean: dict[str, Any] = json.loads(json.dumps(payload))
@@ -52,7 +57,8 @@ class Recorder:
         return self.fake_ids[steamid]
 
     def close(self) -> None:
-        self.file.close()
+        with self.lock:
+            self.file.close()
 
 
 def read_recording(path: Path) -> list[tuple[float, dict[str, Any]]]:
