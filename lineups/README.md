@@ -123,6 +123,15 @@ then answer in the game chat: `y` when it landed, which marks it as verified, `n
 leave it, `r` to go back and try again, or `q` to stop. When the lineup has a
 `landing`, the chat also says how far from it your smoke went off.
 
+A CS2 update can move a wall or change how grenades fly. To throw every saved smoke
+again and compare it with its `landing`, load the map on a local server and run:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.rethrow de_mirage
+```
+
+Add `--save` to measure the smokes that have no `landing` yet.
+
 ## Lineups from the phone
 
 A lineup added on the phone can be shared as a zip with its two pictures. Add it with:
