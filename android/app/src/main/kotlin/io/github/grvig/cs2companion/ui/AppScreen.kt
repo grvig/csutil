@@ -105,6 +105,10 @@ fun AppScreen(viewModel: MainViewModel) {
             Message(nothingToShow(match, boards))
         } else {
             var lineups = board.lineups
+            var shownThrows = emptyMap<String, Throws>()
+            if (options.practice) {
+                shownThrows = throws
+            }
             if (picked == null && !options.practice) {
                 lineups = lineups.forMatch(match, options.hideMissing)
             }
@@ -112,6 +116,7 @@ fun AppScreen(viewModel: MainViewModel) {
                 board,
                 lineups.favouritesFirst(options.favourites),
                 options.favourites,
+                shownThrows,
                 viewModel.selection,
                 onSelect = viewModel::select,
                 onFavourite = { id, chosen ->

@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.grvig.cs2companion.Throws
 import io.github.grvig.cs2companion.lineups.Board
 import io.github.grvig.cs2companion.lineups.Execute
 import io.github.grvig.cs2companion.lineups.Lineup
@@ -61,6 +62,7 @@ fun BoardView(
     board: Board,
     lineups: List<Lineup>,
     favourites: Set<String>,
+    throws: Map<String, Throws>,
     selection: Selection,
     onSelect: (Selection) -> Unit,
     onFavourite: (String, Boolean) -> Unit,
@@ -68,7 +70,8 @@ fun BoardView(
 ) {
     val content = @Composable { modifier: Modifier ->
         BoardContent(
-            board, lineups, favourites, selection, onSelect, onFavourite, practice, modifier,
+            board, lineups, favourites, throws, selection, onSelect, onFavourite, practice,
+            modifier,
         )
     }
     val noChoice = selection == Selection() && startsFromSpawn(board, lineups)
@@ -147,6 +150,7 @@ private fun BoardContent(
     board: Board,
     lineups: List<Lineup>,
     favourites: Set<String>,
+    throws: Map<String, Throws>,
     selection: Selection,
     onSelect: (Selection) -> Unit,
     onFavourite: (String, Boolean) -> Unit,
@@ -166,6 +170,7 @@ private fun BoardContent(
             LineupList(
                 lineups,
                 favourites,
+                throws,
                 onPick = { onSelect(Selection(it.spawn, it)) },
                 modifier = modifier.fillMaxSize(),
             )
@@ -219,6 +224,7 @@ private fun BoardContent(
                 LineupList(
                     elsewhere,
                     favourites,
+                    throws,
                     onPick = { onSelect(selection.copy(lineup = it)) },
                     modifier = Modifier.weight(1f),
                     first = sameTarget,

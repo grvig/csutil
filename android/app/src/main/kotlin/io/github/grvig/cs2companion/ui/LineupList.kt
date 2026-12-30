@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.grvig.cs2companion.Throws
 import io.github.grvig.cs2companion.lineups.Lineup
 import io.github.grvig.cs2companion.lineups.byArea
 
@@ -26,6 +27,7 @@ import io.github.grvig.cs2companion.lineups.byArea
 fun LineupList(
     lineups: List<Lineup>,
     favourites: Set<String>,
+    throws: Map<String, Throws>,
     onPick: (Lineup) -> Unit,
     modifier: Modifier = Modifier,
     first: List<Lineup> = emptyList(),
@@ -40,7 +42,7 @@ fun LineupList(
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         items(first, key = { it.id }) { lineup ->
-            LineupRow(lineup, lineup.id in favourites, onPick)
+            LineupRow(lineup, lineup.id in favourites, throws[lineup.id], onPick)
         }
         val areas = (lineups - first.toSet()).byArea()
         for ((area, group) in areas) {
@@ -48,7 +50,7 @@ fun LineupList(
                 item(span = { GridItemSpan(maxLineSpan) }) { AreaHeading(area) }
             }
             items(group, key = { it.id }) { lineup ->
-                LineupRow(lineup, lineup.id in favourites, onPick)
+                LineupRow(lineup, lineup.id in favourites, throws[lineup.id], onPick)
             }
         }
     }
@@ -65,7 +67,12 @@ private fun AreaHeading(area: String) {
 }
 
 @Composable
-private fun LineupRow(lineup: Lineup, favourite: Boolean, onPick: (Lineup) -> Unit) {
+private fun LineupRow(
+    lineup: Lineup,
+    favourite: Boolean,
+    throws: Throws?,
+    onPick: (Lineup) -> Unit,
+) {
     Column(Modifier.clickable { onPick(lineup) }) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 72.dp),
@@ -82,13 +89,21 @@ private fun LineupRow(lineup: Lineup, favourite: Boolean, onPick: (Lineup) -> Un
                 Star(filled = true)
             }
             Text(
-                throwLabel(lineup.throwType),
+                rowDetail(lineup, throws),
                 color = InkQuiet,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
         HorizontalDivider(color = Line)
     }
+}
+
+/** How to throw it, or in practice how that has gone so far. */
+fun rowDetail(lineup: Lineup, throws: Throws?): String {
+    if (throws == null || throws.results.isEmpty()) {
+        return throwLabel(lineup.throwType)
+    }
+    return practiceLabel(throws)
 }
 
 fun listTitle(lineup: Lineup): String {
