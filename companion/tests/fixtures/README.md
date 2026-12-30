@@ -16,5 +16,6 @@ The recording showed that:
 
 Still not known: the `mode` value Premier sends.
 
-Real recordings are made with `python -m cs2_companion --record FILE`. Steam IDs,
-names and the token are removed as they are written.
+Real recordings are made from the tray menu, or with
+`python -m cs2_companion --record FILE`. Steam IDs, names and the token are removed as
+they are written. `python -m lineup_tools.summary FILE` shows what one holds.
