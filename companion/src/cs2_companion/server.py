@@ -31,6 +31,8 @@ class CompanionServer:
         self.state = MatchState()
         self.phones: set[web.WebSocketResponse] = set()
         self.last_post: float | None = None
+        # CS2 reads its config only when it starts, so it can still use an old token.
+        self.old_token = False
         self.runners: list[web.AppRunner] = []
 
     async def start(
@@ -62,12 +64,20 @@ class CompanionServer:
         except (ValueError, KeyError, TypeError):
             return web.Response(status=400)
         if not secrets.compare_digest(token.encode(), self.token.encode()):
+            if not self.old_token:
+                logging.warning("CS2 uses an old token")
+                self.old_token = True
+                self.on_change()
             return web.Response(status=401)
-        if self.last_post is None:
-            logging.info("CS2 started sending")
+        started = self.last_post is None or self.old_token
+        self.old_token = False
         self.last_post = time.monotonic()
         self.on_payload(payload)
         await self.set_state(next_state(self.state, payload))
+        if started:
+            # The state stays the same in the main menu, but the tray text does not.
+            logging.info("CS2 started sending")
+            self.on_change()
         return web.Response()
 
     async def check_silence(self) -> None:
@@ -78,6 +88,7 @@ class CompanionServer:
             logging.info("CS2 stopped sending")
             self.last_post = None
             await self.set_state(MatchState())
+            self.on_change()
 
     async def set_state(self, state: MatchState) -> None:
         if state == self.state:

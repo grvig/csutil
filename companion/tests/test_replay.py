@@ -14,7 +14,7 @@ async def test_replay_drives_the_server() -> None:
     gsi_port = server.runners[0].addresses[0][1]
     await replay(RECORDING, "token", speed=1000, port=gsi_port)
     await server.stop()
-    assert phases[0] == "warmup"
+    assert phases[:2] == [None, "warmup"]
     assert phases.count("freezetime") == 4
     assert "halftime" in phases
     assert phases[-1] is None

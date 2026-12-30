@@ -35,6 +35,8 @@ PHASES = {
 
 def match_text(server: CompanionServer) -> str:
     state = server.state
+    if server.old_token:
+        return "Restart CS2 once to connect"
     if server.last_post is None:
         return "Waiting for CS2"
     if state.map is None:

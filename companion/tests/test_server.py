@@ -6,6 +6,7 @@ from aiohttp import ClientSession, ClientWebSocketResponse, WSServerHandshakeErr
 
 from cs2_companion import server as server_module
 from cs2_companion.server import CompanionServer
+from cs2_companion.tray import match_text
 from tests.payloads import payload
 
 TOKEN = "test-token"
@@ -59,6 +60,25 @@ async def test_rejects_bad_tokens_and_bodies(
     assert await post(client, server, payload()) == 400
     assert await post(client, server, ["not", "a", "payload"]) == 400
     assert server.state.map is None
+
+
+async def test_tray_hears_about_cs2_in_the_main_menu(
+    server: CompanionServer, client: ClientSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    texts: list[str] = []
+    server.on_change = lambda: texts.append(match_text(server))
+    menu = payload(map_name=None, round_phase=None)
+    await post(client, server, signed(menu, "from before"))
+    await post(client, server, signed(menu, "from before"))
+    await post(client, server, signed(menu))
+    await post(client, server, signed(menu))
+    monkeypatch.setattr("cs2_companion.server.SILENCE_LIMIT_SECONDS", -1)
+    await server.check_silence()
+    assert texts == [
+        "Restart CS2 once to connect",
+        "CS2 is open, no match",
+        "Waiting for CS2",
+    ]
 
 
 async def test_phone_gets_state_on_connect_and_on_change(
