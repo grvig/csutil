@@ -120,7 +120,8 @@ To test many at once, load the map on a local server and run:
 
 It stands you at each unverified lineup with the grenade in hand. Throw it by hand,
 then answer in the game chat: `y` when it landed, which marks it as verified, `n` to
-leave it, `r` to go back and try again, or `q` to stop.
+leave it, `r` to go back and try again, or `q` to stop. When the lineup has a
+`landing`, the chat also says how far from it your smoke went off.
 
 ## Lineups from the phone
 

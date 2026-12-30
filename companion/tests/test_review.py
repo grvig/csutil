@@ -59,3 +59,25 @@ def test_stops_when_asked(tmp_path: Path) -> None:
 def test_other_chat_is_not_an_answer() -> None:
     game = FakeGame(["yes, maybe", "Y"])  # type: ignore[arg-type]
     assert ask(cast(Game, game)) == "y"
+
+
+class FakeThrows(FakeGame):
+    def __init__(self, *lines: str) -> None:
+        super().__init__("")
+        self.lines = iter(lines)
+
+    def read(self, seconds: float) -> str:
+        return next(self.lines)
+
+
+def test_says_how_far_off_each_smoke_landed() -> None:
+    game = FakeThrows(
+        '"Me<0>" threw smokegrenade [130 40 -166]\n',
+        "nothing new",
+        '"Me<0>" threw smokegrenade [100 0 -166]\n"Me<0>" say "y"\n',
+    )
+    assert ask(cast(Game, game), [100, 0, -166]) == "y"
+    assert game.sent == [
+        'say "Landed 50 units from the measured place"',
+        'say "Landed 0 units from the measured place"',
+    ]

@@ -4,7 +4,8 @@ python -m lineup_tools.review de_mirage
 
 Needs the map loaded on a local server, in a CS2 started with
 "-insecure -netconport 29000". You are placed at a lineup with the grenade in hand.
-Throw it yourself, then answer in the game chat:
+Throw it yourself. For a smoke that was measured, the chat says how far from that place
+it landed. Then answer in the game chat:
 
 y  it landed, mark the lineup as verified
 n  it did not land, leave it and go on
@@ -18,8 +19,9 @@ import re
 from pathlib import Path
 from typing import Any
 
+from lineup_tools.aim import distance
 from lineup_tools.game import Game, NotOffline
-from lineup_tools.throw import set_up
+from lineup_tools.throw import LANDED, set_up
 from lineup_tools.validate import LINEUPS
 from lineup_tools.verify import set_verified
 
@@ -57,11 +59,18 @@ def place(game: Game, lineup: dict[str, Any]) -> None:
     game.run(slot, "noclip 0", f"setpos {x} {y} {z}", f"setang {pitch} {yaw} 0")
 
 
-def ask(game: Game) -> str:
-    """Waits for an answer in the chat."""
+def ask(game: Game, landing: list[float] | None = None) -> str:
+    """Waits for an answer in the chat, and says how far off each smoke landed."""
     text = ""
+    told = 0
     while True:
         text += game.read(0.5)
+        smokes = LANDED.findall(text)
+        if landing is not None and len(smokes) > told:
+            told = len(smokes)
+            x, y, _ = smokes[-1]
+            miss = distance((float(x), float(y)), (landing[0], landing[1]))
+            game.run(f'say "Landed {miss:.0f} units from the measured place"')
         match = ANSWER.search(text)
         if match is not None:
             return match[1].lower()
@@ -77,7 +86,7 @@ def review(game: Game, lineups: list[dict[str, Any]], folder: Path) -> list[str]
         answer = "r"
         while answer == "r":
             place(game, lineup)
-            answer = ask(game)
+            answer = ask(game, lineup.get("landing"))
         if answer == "q":
             break
         if answer == "y":
