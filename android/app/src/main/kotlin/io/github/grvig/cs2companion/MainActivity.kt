@@ -24,6 +24,8 @@ import io.github.grvig.cs2companion.lineups.forMatch
 import io.github.grvig.cs2companion.lineups.isPostPlant
 import io.github.grvig.cs2companion.lineups.loadMaps
 import io.github.grvig.cs2companion.lineups.onlyVerified
+import io.github.grvig.cs2companion.lineups.testKey
+import io.github.grvig.cs2companion.lineups.withTested
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
 import io.github.grvig.cs2companion.own.Draft
@@ -79,7 +81,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Practice mode also shows unverified lineups, so they can be tested in the game. */
     fun boards(options: Options, ownLineups: List<OwnLineup>): List<Board> {
-        val complete = maps.map { it.withOwn(ownLineups) }
+        val complete = maps.map { it.withTested(options.tested).withOwn(ownLineups) }
         if (options.practice) {
             return allBoards(complete)
         }
@@ -139,11 +141,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Only for own lineups. The ones in the app are marked in the lineups folder. */
+    /** Counts on this phone only. For everyone, a lineup is marked in the lineups folder. */
     fun setVerified(lineup: Lineup, verified: Boolean) {
-        val saved = own.all.value.find { it.lineup.id == lineup.id } ?: return
-        val changed = saved.lineup.copy(verified = verified)
-        own.save(saved.copy(lineup = changed))
+        val changed = lineup.copy(verified = verified)
+        val saved = own.all.value.find { it.lineup.id == lineup.id }
+        if (saved == null) {
+            val options = optionStore.options.value
+            optionStore.save(options.withTested(lineup.testKey, verified))
+        } else {
+            own.save(saved.copy(lineup = changed))
+        }
         selection = selection.copy(lineup = changed)
     }
 

@@ -50,6 +50,14 @@ data class Lineup(
     val area: String? = null,
 )
 
+/** Changes when the lineup is recorded again, because then it has to be tested again. */
+val Lineup.testKey: String
+    get() = "$id $position $angle"
+
+/** Marks the lineups that were tested on this phone. */
+fun MapData.withTested(tested: Set<String>): MapData =
+    copy(lineups = lineups.map { it.copy(verified = it.verified || it.testKey in tested) })
+
 /** Console command that stands at the lineup, for a server with sv_cheats 1. */
 fun Lineup.setposCommand(): String? {
     if (position.size != 3 || angle.size != 2) {

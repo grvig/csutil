@@ -52,7 +52,9 @@ fun AppScreen(viewModel: MainViewModel) {
     val view = LocalView.current
     val context = LocalContext.current
     val ownLineups by viewModel.own.all.collectAsStateWithLifecycle()
-    val boards = remember(options.practice, ownLineups) { viewModel.boards(options, ownLineups) }
+    val boards = remember(options.practice, options.tested, ownLineups) {
+        viewModel.boards(options, ownLineups)
+    }
     val matchBoard = boardFor(match, boards)
     // Picking the board of the running match is the same as not picking one.
     val picked =

@@ -119,6 +119,18 @@ class LineupsTest {
     }
 
     @Test
+    fun testedLineupCountsUntilItIsRecordedAgain() {
+        val untested = parseMap(FAKE_MAP, "fake")
+        val lineup = untested.lineups.first { it.id == "window-2" }
+        val tested = untested.withTested(setOf(lineup.testKey))
+        assertEquals(4, tested.onlyVerified().lineups.size)
+        assertEquals(3, map.withTested(emptySet()).onlyVerified().lineups.size)
+
+        val moved = untested.copy(lineups = listOf(lineup.copy(angle = listOf(1.0, 0.0))))
+        assertEquals(0, moved.withTested(setOf(lineup.testKey)).onlyVerified().lineups.size)
+    }
+
+    @Test
     fun choiceLastsUntilTheNextRound() {
         val chosen = map.selectSpawn("T", 1)
         assertEquals(chosen, chosen.after(freeze, freeze.copy(grenades = mapOf("smoke" to 1))))

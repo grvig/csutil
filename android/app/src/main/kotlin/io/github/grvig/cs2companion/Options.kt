@@ -11,12 +11,20 @@ data class Options(
     val hideMissing: Boolean = true,
     val practice: Boolean = false,
     val favourites: Set<String> = emptySet(),
+    val tested: Set<String> = emptySet(),
 ) {
     fun withFavourite(id: String, chosen: Boolean): Options {
         if (chosen) {
             return copy(favourites = favourites + id)
         }
         return copy(favourites = favourites - id)
+    }
+
+    fun withTested(key: String, works: Boolean): Options {
+        if (works) {
+            return copy(tested = tested + key)
+        }
+        return copy(tested = tested - key)
     }
 }
 
@@ -33,6 +41,7 @@ class OptionStore(context: Context) {
             putBoolean("hideMissing", options.hideMissing)
             putBoolean("practice", options.practice)
             putStringSet("favourites", options.favourites)
+            putStringSet("tested", options.tested)
         }
     }
 
@@ -41,5 +50,6 @@ class OptionStore(context: Context) {
             hideMissing = preferences.getBoolean("hideMissing", true),
             practice = preferences.getBoolean("practice", false),
             favourites = preferences.getStringSet("favourites", null).orEmpty().toSet(),
+            tested = preferences.getStringSet("tested", null).orEmpty().toSet(),
         )
 }
