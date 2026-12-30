@@ -10,6 +10,12 @@ cd companion
 .venv\Scripts\python -m lineup_tools.validate
 ```
 
+List all the tools described below:
+
+```powershell
+.venv\Scripts\python -m lineup_tools
+```
+
 See how far each map is, with the spawns that still need a lineup:
 
 ```powershell
