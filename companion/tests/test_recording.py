@@ -12,6 +12,7 @@ def test_recording_holds_nothing_private(tmp_path: Path) -> None:
     raw = payload(steamid=REAL_ME)
     raw["provider"]["steamid"] = REAL_ME
     raw["player"] |= {"name": "grvig", "clan": "my clan"}
+    raw["map"]["team_ct"] = {"score": 3, "name": "team_grvig"}
     raw["auth"] = {"token": "secret"}
     raw["previously"] = {"player": {"steamid": REAL_FRIEND, "name": "friend"}}
 

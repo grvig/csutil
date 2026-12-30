@@ -43,6 +43,11 @@ class Recorder:
             part = clean.get(name)
             if isinstance(part, dict) and "steamid" in part:
                 part["steamid"] = self.fake_id(part["steamid"])
+        # Some matches name a team after one of its players.
+        for name in ("team_ct", "team_t"):
+            team = clean.get("map", {}).get(name)
+            if isinstance(team, dict):
+                team.pop("name", None)
         player = clean.get("player")
         if isinstance(player, dict):
             player.pop("clan", None)
