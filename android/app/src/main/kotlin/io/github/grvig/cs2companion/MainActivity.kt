@@ -141,6 +141,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Null for a lineup that was tested for everyone, which cannot be changed here. */
+    fun worksHere(lineup: Lineup): Boolean? {
+        val known = maps.flatMap { it.lineups }.find { it.id == lineup.id }
+        if (known?.verified == true) {
+            return null
+        }
+        return lineup.verified
+    }
+
     /** Counts on this phone only. For everyone, a lineup is marked in the lineups folder. */
     fun setVerified(lineup: Lineup, verified: Boolean) {
         val changed = lineup.copy(verified = verified)

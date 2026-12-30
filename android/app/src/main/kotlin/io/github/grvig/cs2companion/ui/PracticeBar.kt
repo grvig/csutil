@@ -15,9 +15,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.grvig.cs2companion.Throws
 
-/** Counts practice throws of the lineup on screen and copies its setpos command. */
+/**
+ * Counts practice throws of the lineup on screen, copies its setpos command and marks it
+ * as tested. [works] is null for a lineup that already counts as tested for everyone.
+ */
 @Composable
-fun PracticeBar(command: String?, throws: Throws, onChange: (Throws) -> Unit) {
+fun PracticeBar(
+    command: String?,
+    throws: Throws,
+    works: Boolean?,
+    onChange: (Throws) -> Unit,
+    onWorks: (Boolean) -> Unit,
+) {
     val context = LocalContext.current
     FlowRow(
         Modifier.fillMaxWidth(),
@@ -32,6 +41,11 @@ fun PracticeBar(command: String?, throws: Throws, onChange: (Throws) -> Unit) {
         }
         if (command != null) {
             SquareButton("Copy setpos", onClick = { copy(context, command) })
+        }
+        if (works == true) {
+            SquareButton("Mark as untested", onClick = { onWorks(false) })
+        } else if (works == false) {
+            SquareButton("It works in the game", onClick = { onWorks(true) })
         }
         Text(practiceLabel(throws), style = MaterialTheme.typography.titleLarge)
     }

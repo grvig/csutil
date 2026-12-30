@@ -12,4 +12,11 @@ class OptionsTest {
         assertEquals(setOf("stairs"), two.withFavourite("window", chosen = false).favourites)
         assertEquals(one, one.withFavourite("window", chosen = true))
     }
+
+    @Test
+    fun testedLineupsAreAddedAndRemoved() {
+        val one = Options().withTested("window [0.0]", works = true)
+        assertEquals(setOf("window [0.0]"), one.tested)
+        assertEquals(Options(), one.withTested("window [0.0]", works = false))
+    }
 }

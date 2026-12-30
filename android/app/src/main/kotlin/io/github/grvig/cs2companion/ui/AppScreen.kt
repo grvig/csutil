@@ -120,12 +120,13 @@ fun AppScreen(viewModel: MainViewModel) {
                         PracticeBar(
                             lineup.setposCommand(),
                             throws[lineup.id] ?: Throws(),
+                            works = viewModel.worksHere(lineup),
                             onChange = { viewModel.practiceLog.save(lineup.id, it) },
+                            onWorks = { viewModel.setVerified(lineup, it) },
                         )
                         if (ownLineups.any { it.lineup.id == lineup.id }) {
                             OwnLineupBar(
                                 lineup,
-                                onVerified = { viewModel.setVerified(lineup, it) },
                                 onShare = { viewModel.shareOwn(context, lineup) },
                                 onDelete = { viewModel.deleteOwn(lineup) },
                             )
