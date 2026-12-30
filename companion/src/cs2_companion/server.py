@@ -1,6 +1,7 @@
 """Receives GSI posts from CS2 and sends the match state to phones."""
 
 import json
+import logging
 import secrets
 import time
 from collections.abc import Callable
@@ -62,6 +63,8 @@ class CompanionServer:
             return web.Response(status=400)
         if not secrets.compare_digest(token.encode(), self.token.encode()):
             return web.Response(status=401)
+        if self.last_post is None:
+            logging.info("CS2 started sending")
         self.last_post = time.monotonic()
         self.on_payload(payload)
         await self.set_state(next_state(self.state, payload))
@@ -72,6 +75,7 @@ class CompanionServer:
         if self.last_post is None:
             return
         if time.monotonic() - self.last_post > SILENCE_LIMIT_SECONDS:
+            logging.info("CS2 stopped sending")
             self.last_post = None
             await self.set_state(MatchState())
 
@@ -96,6 +100,7 @@ class CompanionServer:
         phone = web.WebSocketResponse(heartbeat=15, max_msg_size=1024)
         await phone.prepare(request)
         self.phones.add(phone)
+        logging.info("Phone connected")
         self.on_change()
         try:
             await self.send(phone)
@@ -105,5 +110,6 @@ class CompanionServer:
                     break
         finally:
             self.phones.discard(phone)
+            logging.info("Phone disconnected")
             self.on_change()
         return phone

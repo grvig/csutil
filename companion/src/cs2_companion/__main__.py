@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import logging
 import tkinter
 from pathlib import Path
 from tkinter import filedialog, messagebox
@@ -7,6 +8,7 @@ from tkinter import filedialog, messagebox
 from cs2_companion import APP_NAME
 from cs2_companion.discovery import Announcer
 from cs2_companion.gsi_config import is_cs2_running, write_config
+from cs2_companion.log import start_log
 from cs2_companion.recording import Recorder
 from cs2_companion.server import PHONE_PORT, CompanionServer
 from cs2_companion.settings import Settings, load_settings, save_settings
@@ -70,15 +72,20 @@ def main() -> None:
     parser.add_argument("--record", type=Path, help="save payloads to this file")
     args = parser.parse_args()
 
+    start_log()
+    logging.info("Started")
     settings = load_settings()
     folder = locate_cs2(settings) or ask_for_cs2()
     if folder is None:
+        logging.warning("No CS2 folder was chosen")
         return
     settings.cs2_folder = str(folder)
     save_settings(settings)
     notice = None
-    if write_config(folder, settings.token) and is_cs2_running():
-        notice = "Restart CS2 once so it starts sending match data."
+    if write_config(folder, settings.token):
+        logging.info("Wrote the CS2 config")
+        if is_cs2_running():
+            notice = "Restart CS2 once so it starts sending match data."
 
     announcer = Announcer(PHONE_PORT)
     server = CompanionServer(settings.token)

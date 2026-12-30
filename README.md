@@ -79,6 +79,8 @@ not, tap the connection status and type the address from the tray menu.
   counts on this phone only. "Share", under the connection status, sends the command
   that marks those lineups as tested on the laptop too.
 
+If something does not work, look in `%LOCALAPPDATA%\CS2 Utility Companion\log.txt`.
+
 "Record match data to a file" in the tray menu saves what CS2 sends until you turn it
 off. Names, Steam IDs and the token are taken out, and the file stays on the laptop.
 

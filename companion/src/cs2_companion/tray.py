@@ -2,6 +2,7 @@
 
 import asyncio
 import ctypes
+import logging
 import os
 import threading
 from datetime import datetime
@@ -15,6 +16,7 @@ from pystray import Menu, MenuItem
 from cs2_companion import APP_NAME
 from cs2_companion.discovery import Announcer
 from cs2_companion.firewall import ask_to_fix, is_phone_allowed
+from cs2_companion.log import LOG_FILE
 from cs2_companion.recording import Recorder
 from cs2_companion.server import CompanionServer
 from cs2_companion.settings import SETTINGS_FILE
@@ -136,6 +138,10 @@ class Tray:
         self.phone_allowed = is_phone_allowed()
         self.refresh()
 
+    def give_up(self, text: str) -> None:
+        ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0)
+        self.icon.stop()
+
     def run(self, service: Any, notice: str | None) -> None:
         """Shows the icon until Quit, with the service running next to it."""
         loop = asyncio.new_event_loop()
@@ -147,9 +153,12 @@ class Tray:
             except asyncio.CancelledError:
                 pass
             except OSError as error:
-                text = f"Could not start. Is it already running?\n\n{error}"
-                ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0)
-                self.icon.stop()
+                logging.exception("Could not start")
+                self.give_up(f"Could not start. Is it already running?\n\n{error}")
+            except Exception:
+                # Without this the icon would stay and look fine with nothing behind it.
+                logging.exception("Stopped working")
+                self.give_up(f"Something went wrong. The details are in {LOG_FILE}")
 
         def setup(icon: Any) -> None:
             icon.visible = True
