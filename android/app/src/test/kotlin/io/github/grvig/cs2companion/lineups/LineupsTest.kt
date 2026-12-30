@@ -125,9 +125,17 @@ class LineupsTest {
         val tested = untested.withTested(setOf(lineup.testKey))
         assertEquals(4, tested.onlyVerified().lineups.size)
         assertEquals(3, map.withTested(emptySet()).onlyVerified().lineups.size)
+        val keys = untested.lineups.map { it.testKey }.toSet()
+        assertEquals(listOf("window-2"), listOf(untested).testedOnlyHere(keys))
 
         val moved = untested.copy(lineups = listOf(lineup.copy(angle = listOf(1.0, 0.0))))
         assertEquals(0, moved.withTested(setOf(lineup.testKey)).onlyVerified().lineups.size)
+    }
+
+    @Test
+    fun verifyCommandNamesEveryLineup() {
+        val command = verifyCommand(listOf("window-1", "window-2"))
+        assertEquals(".venv\\Scripts\\python -m lineup_tools.verify window-1 window-2", command)
     }
 
     @Test

@@ -37,9 +37,11 @@ fun ConnectionDialog(
     saved: SavedLaptop?,
     found: List<Laptop>,
     options: Options,
+    tested: List<String>,
     onOptions: (Options) -> Unit,
     onUse: (SavedLaptop) -> Unit,
     onAddLineup: () -> Unit,
+    onShareTested: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var typed by rememberSaveable { mutableStateOf(saved?.address?.toString().orEmpty()) }
@@ -95,6 +97,13 @@ fun ConnectionDialog(
                     onChange = { onOptions(options.copy(practice = it)) },
                 )
                 SquareButton("Add a lineup", Modifier.fillMaxWidth(), onAddLineup)
+                if (options.practice && tested.isNotEmpty()) {
+                    SquareButton(
+                        "Share the ${tested.size} tested here",
+                        Modifier.fillMaxWidth(),
+                        onShareTested,
+                    )
+                }
             }
         },
         confirmButton = {

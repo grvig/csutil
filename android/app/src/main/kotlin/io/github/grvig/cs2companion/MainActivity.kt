@@ -25,6 +25,7 @@ import io.github.grvig.cs2companion.lineups.isPostPlant
 import io.github.grvig.cs2companion.lineups.loadMaps
 import io.github.grvig.cs2companion.lineups.onlyVerified
 import io.github.grvig.cs2companion.lineups.testKey
+import io.github.grvig.cs2companion.lineups.testedOnlyHere
 import io.github.grvig.cs2companion.lineups.withTested
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
@@ -149,6 +150,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         return lineup.verified
     }
+
+    fun testedOnlyHere(options: Options): List<String> = maps.testedOnlyHere(options.tested)
 
     /** Counts on this phone only. For everyone, a lineup is marked in the lineups folder. */
     fun setVerified(lineup: Lineup, verified: Boolean) {

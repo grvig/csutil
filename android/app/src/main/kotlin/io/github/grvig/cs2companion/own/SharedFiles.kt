@@ -8,6 +8,13 @@ import java.io.File
 /** Lets the app that receives a shared zip read it. Android advises a subclass. */
 class SharedFiles : FileProvider()
 
+fun shareText(context: Context, text: String) {
+    val send = Intent(Intent.ACTION_SEND)
+    send.type = "text/plain"
+    send.putExtra(Intent.EXTRA_TEXT, text)
+    context.startActivity(Intent.createChooser(send, null))
+}
+
 /** Opens the share sheet for a zip in the shared folder of the cache. */
 fun shareZip(context: Context, zip: File) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", zip)

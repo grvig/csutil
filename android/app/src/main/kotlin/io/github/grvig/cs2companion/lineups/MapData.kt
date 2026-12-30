@@ -58,6 +58,14 @@ val Lineup.testKey: String
 fun MapData.withTested(tested: Set<String>): MapData =
     copy(lineups = lineups.map { it.copy(verified = it.verified || it.testKey in tested) })
 
+/** The ids of the lineups that only count as tested on this phone. */
+fun List<MapData>.testedOnlyHere(tested: Set<String>): List<String> =
+    flatMap { it.lineups }.filter { !it.verified && it.testKey in tested }.map { it.id }
+
+/** Marks them as tested for everyone, in the companion folder on the laptop. */
+fun verifyCommand(ids: List<String>): String =
+    ".venv\\Scripts\\python -m lineup_tools.verify ${ids.joinToString(" ")}"
+
 /** Console command that stands at the lineup, for a server with sv_cheats 1. */
 fun Lineup.setposCommand(): String? {
     if (position.size != 3 || angle.size != 2) {

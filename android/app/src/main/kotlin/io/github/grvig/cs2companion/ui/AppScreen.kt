@@ -38,8 +38,10 @@ import io.github.grvig.cs2companion.lineups.boardFor
 import io.github.grvig.cs2companion.lineups.favouritesFirst
 import io.github.grvig.cs2companion.lineups.forMatch
 import io.github.grvig.cs2companion.lineups.setposCommand
+import io.github.grvig.cs2companion.lineups.verifyCommand
 import io.github.grvig.cs2companion.live.LaptopLink
 import io.github.grvig.cs2companion.live.MatchState
+import io.github.grvig.cs2companion.own.shareText
 
 @Composable
 fun AppScreen(viewModel: MainViewModel) {
@@ -139,10 +141,12 @@ fun AppScreen(viewModel: MainViewModel) {
     if (showConnection) {
         val saved by link.saved.collectAsStateWithLifecycle()
         val found by link.found.collectAsStateWithLifecycle()
+        val tested = viewModel.testedOnlyHere(options)
         ConnectionDialog(
             saved = saved,
             found = found,
             options = options,
+            tested = tested,
             onOptions = viewModel::saveOptions,
             onUse = {
                 link.use(it)
@@ -152,6 +156,7 @@ fun AppScreen(viewModel: MainViewModel) {
                 showConnection = false
                 viewModel.startDraft(board)
             },
+            onShareTested = { shareText(context, verifyCommand(tested)) },
             onDismiss = { showConnection = false },
         )
     }
