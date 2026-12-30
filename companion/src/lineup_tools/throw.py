@@ -34,12 +34,14 @@ Point = tuple[float, float, float]
 
 @dataclass(frozen=True)
 class Throw:
-    # Where the feet are. A position below the floor leaves the player stuck.
+    # Where the feet are, or with from_getpos what getpos printed, which is higher up.
+    # A position below the floor leaves the player stuck.
     position: Point
     pitch: float
     yaw: float
     kind: str
     click: str = "left"
+    from_getpos: bool = False
 
 
 def set_up(game: Game) -> None:
@@ -72,13 +74,14 @@ def throw_smoke(game: Game, throw: Throw) -> Point | None:
     if throw.kind not in THROWS:
         raise ValueError(f"Cannot throw with {throw.kind}")
     x, y, z = throw.position
+    setpos = "setpos_exact"
+    if throw.from_getpos:
+        setpos = "setpos"
     game.run("give weapon_smokegrenade", wait=0.3)
     game.run("slot8", wait=0.9)
     # CS2 turns noclip on for a player placed inside a wall, and leaves it on.
     game.run("noclip 0", wait=0)
-    game.run(
-        f"setpos_exact {x} {y} {z}", f"setang {throw.pitch} {throw.yaw} 0", wait=0.6
-    )
+    game.run(f"{setpos} {x} {y} {z}", f"setang {throw.pitch} {throw.yaw} 0", wait=0.6)
     if throw.kind == "crouch":
         game.run("+duck", wait=0.5)
     game.run(*(f"+{button}" for button in BUTTONS[throw.click]), wait=PIN_PULLED)

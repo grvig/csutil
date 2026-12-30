@@ -78,3 +78,10 @@ def test_lost_smoke_is_none(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_refuses_a_throw_it_cannot_repeat() -> None:
     with pytest.raises(ValueError, match="walk"):
         smoke(FakeGame(), "walk")
+
+
+def test_position_from_getpos_uses_the_command_getpos_prints() -> None:
+    game = FakeGame()
+    place = Throw((1216, -211, -100), -60, -170.4, "stand", from_getpos=True)
+    throw_smoke(cast(Game, game), place)
+    assert ("setpos 1216 -211 -100", "setang -60 -170.4 0") in game.sent
