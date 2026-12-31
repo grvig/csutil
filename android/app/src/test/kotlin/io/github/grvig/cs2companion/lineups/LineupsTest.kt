@@ -1,9 +1,12 @@
 package io.github.grvig.cs2companion.lineups
 
 import io.github.grvig.cs2companion.live.MatchState
+import io.github.grvig.cs2companion.own.MAX_TARGET
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private fun fakeLineup(id: String, target: String, spawn: Int?, verified: Boolean): String =
@@ -160,10 +163,31 @@ class LineupsTest {
         assertEquals(Selection(), chosen.after(live, MatchState()))
     }
 
+    private fun realMap(folder: String): MapData =
+        parseMap(File("../../lineups/$folder/map.json").readText(), folder)
+
+    @Test
+    fun readsEveryRealMap() {
+        val folders = File("../../lineups").listFiles().orEmpty().filter { it.isDirectory }
+        assertTrue(folders.isNotEmpty())
+        for (folder in folders) {
+            val map = realMap(folder.name)
+            assertEquals(folder.name, map.map.substringAfter('_'))
+            for (lineup in map.lineups) {
+                assertNotNull(lineup.id, lineup.setposCommand())
+                assertTrue(lineup.id, File("../../lineups", lineup.images.aim).isFile)
+                assertTrue(lineup.id, lineup.target.length <= MAX_TARGET)
+            }
+            for (execute in map.executes) {
+                val board = Board(map, execute.side)
+                assertEquals(execute.lineups, board.lineupsOf(execute).map { it.id })
+            }
+        }
+    }
+
     @Test
     fun readsTheRealMirageFile() {
-        val text = File("../../lineups/mirage/map.json").readText()
-        val mirage = parseMap(text, "mirage")
+        val mirage = realMap("mirage")
         val numbers = mirage.sides.getValue("T").spawns.map { it.number }
         assertEquals((1..17).toList(), numbers)
     }
