@@ -37,9 +37,18 @@ class GuideLineup:
     within: float
 
 
+def plain_words(how: str) -> str:
+    """Writes short forms out, such as JT. One guide spells crouch as croutch."""
+    words = how.lower().replace("croutch", "crouch")
+    words = re.sub(r"\b(left|right|middle)click", r"\1 click", words)
+    words = re.sub(r"\bw jt\b", "w + jumpthrow", words)
+    words = re.sub(r"\+forward\b", "w +", words)
+    return re.sub(r"\bjt\b", "jumpthrow", words)
+
+
 def read_click(how: str) -> str | None:
     """Returns None when the guide does not say which button to use."""
-    words = how.lower()
+    words = plain_words(how)
     if "middle click" in words or "both click" in words:
         return "both"
     if "right click" in words:
@@ -51,7 +60,9 @@ def read_click(how: str) -> str | None:
 
 def read_throw(how: str) -> str | None:
     """Returns None for a throw that needs more than one step, such as a run-up."""
-    words = how.lower()
+    words = plain_words(how)
+    if words.count("jumpthrow") > 1 or ("crouch" in words and "stand up" in words):
+        return None
     jump = "jump" in words
     crouch = "crouch" in words
     walk = "walk" in words
