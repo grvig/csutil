@@ -4,6 +4,7 @@ import sys
 import zipfile
 from io import BytesIO
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from PIL import Image
@@ -48,6 +49,12 @@ def test_starts_unverified_with_a_readable_id() -> None:
     assert entry["verified"] is False
     assert entry["postPlant"] is False
     assert entry["source"] is None
+
+
+def test_keeps_the_part_of_the_map_if_there_is_one() -> None:
+    assert "area" not in add_own.to_entry(PHONE, None)
+    lineup = cast(dict[str, Any], PHONE["lineup"]) | {"area": "Mid"}
+    assert add_own.to_entry(PHONE | {"lineup": lineup}, None)["area"] == "Mid"
 
 
 def test_adds_the_shared_lineup(

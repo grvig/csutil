@@ -39,5 +39,12 @@ class DraftTest {
         assertEquals(listOf(1.0, 2.0, 3.0), lineup.position)
         assertEquals(listOf(4.0, 5.0), lineup.angle)
         assertEquals("T", lineup.side)
+        assertEquals(null, lineup.area)
+    }
+
+    @Test
+    fun keepsThePartOfTheMap() {
+        val lineup = draft.copy(area = "Mid").toLineup("own-1", LineupImages("stand", "aim"))
+        assertEquals("Mid", lineup.area)
     }
 }

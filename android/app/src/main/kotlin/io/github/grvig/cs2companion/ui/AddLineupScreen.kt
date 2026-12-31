@@ -37,6 +37,7 @@ import io.github.grvig.cs2companion.own.MAX_INSTRUCTIONS
 import io.github.grvig.cs2companion.own.MAX_TARGET
 
 private val GRENADES = listOf("smoke", "flash", "he", "molotov", "decoy")
+private val AREAS = listOf("A", "Mid", "B")
 private val THROWS = listOf("stand", "crouch", "walk", "run", "jump", "run jump")
 private val CLICKS = listOf("left", "right", "both")
 
@@ -88,6 +89,14 @@ fun AddLineupScreen(
         }
         Field("Where it lands", draft.target) {
             onChange(draft.copy(target = it.take(MAX_TARGET)))
+        }
+        Choice("Part of the map, if you like", AREAS, draft.area, { it }) { area ->
+            // Tapping the chosen one again takes it back.
+            if (area == draft.area) {
+                onChange(draft.copy(area = ""))
+            } else {
+                onChange(draft.copy(area = area))
+            }
         }
         Field("Spawn number, if thrown from spawn", draft.spawn, KeyboardType.Number) {
             onChange(draft.copy(spawn = it))

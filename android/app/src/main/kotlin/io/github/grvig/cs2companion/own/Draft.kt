@@ -14,6 +14,7 @@ data class Draft(
     val board: Board,
     val grenade: String = "smoke",
     val target: String = "",
+    val area: String = "",
     val spawn: String = "",
     val throwType: String = "stand",
     val click: String = "left",
@@ -52,6 +53,7 @@ data class Draft(
             verified = false,
             position = position,
             angle = angle,
+            area = area.ifEmpty { null },
         )
     }
 }

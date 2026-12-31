@@ -25,6 +25,8 @@ def to_entry(shared: dict[str, Any], lineup_id: str | None) -> dict[str, Any]:
     entry = {"map": shared["map"]}
     for field in COPIED:
         entry[field] = lineup.get(field)
+    if lineup.get("area") is not None:
+        entry["area"] = lineup["area"]
     if lineup_id is None:
         lineup_id = make_id(
             shared["map"], lineup["side"], lineup["target"], lineup["spawn"]
