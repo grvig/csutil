@@ -1,10 +1,18 @@
+import json
 import struct
+from pathlib import Path
 from typing import Any
 
 import pytest
 from keyvalues3 import binaryreader
 
-from lineup_tools.spawns import add_new_types, data_block, list_spawns
+from lineup_tools import spawns
+from lineup_tools.spawns import (
+    add_new_types,
+    compare_spawns,
+    data_block,
+    list_spawns,
+)
 
 
 def entity(x: float, y: float, **changes: Any) -> dict[str, Any]:
@@ -35,6 +43,24 @@ def test_numbers_by_priority_then_reading_order() -> None:
         (4, 0, 300),
     ]
     assert len(list_spawns(entities, "CT")) == 1
+
+
+def test_check_names_the_spawns_that_changed() -> None:
+    before = list_spawns([entity(0, 200), entity(0, 100)], "T")
+    assert compare_spawns(before, before) == []
+    after = list_spawns([entity(0, 200), entity(0, 150), entity(0, 100)], "T")
+    assert compare_spawns(before, after) == ["spawn 2 changed", "spawn 3 is new"]
+    assert compare_spawns(after, before) == ["spawn 2 changed", "spawn 3 is gone"]
+
+
+def test_check_looks_at_both_sides_of_a_map(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sides = {side: {"spawns": list_spawns([entity(0, 0)], "T")} for side in ("T", "CT")}
+    path = tmp_path / "map.json"
+    path.write_text(json.dumps({"map": "de_fake", "sides": sides}), encoding="utf-8")
+    monkeypatch.setattr(spawns, "read_entities", lambda *_: [entity(0, 0)])
+    assert spawns.check_map(tmp_path, path) == ["de_fake CT spawn 1 is gone"]
 
 
 def test_finds_the_data_block() -> None:

@@ -210,6 +210,12 @@ For a new map, read its spawns first:
 .venv\Scripts\python -m lineup_tools.spawns de_mirage T --target Window
 ```
 
+After a CS2 update, compare the saved spawns of every map with the game files:
+
+```powershell
+.venv\Scripts\python -m lineup_tools.spawns --check
+```
+
 To see which spawns CS2 really uses, play quick rounds against bots and count where
 everyone starts:
 
