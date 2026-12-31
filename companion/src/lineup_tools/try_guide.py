@@ -6,16 +6,14 @@ Needs the map loaded on a local server, in a CS2 started with
 "-insecure -netconport 29000". The smokes that land are worth recording.
 """
 
-import argparse
 from collections.abc import Callable
 
-from cs2_companion.steam import find_cs2, steam_path
 from lineup_tools.aim import distance
 from lineup_tools.game import Game, NotOffline
 from lineup_tools.guides import (
     GuideLineup,
     describe,
-    find_guides,
+    read_arguments,
     read_click,
     read_throw,
 )
@@ -54,13 +52,7 @@ def try_lineup(lineup: GuideLineup, thrower: Callable[[Throw], Point | None]) ->
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="lineup_tools.try_guide")
-    parser.add_argument("map", help="such as de_mirage")
-    args = parser.parse_args()
-    cs2_folder = find_cs2(steam_path())
-    if cs2_folder is None:
-        parser.error("CS2 was not found")
-    guides = find_guides(cs2_folder, args.map)
+    _, guides = read_arguments("try_guide")
     try:
         with Game() as game:
             set_up(game)
@@ -70,7 +62,7 @@ def main() -> None:
                     result = try_lineup(lineup, lambda throw: throw_smoke(game, throw))
                     print(f"{describe(lineup)}\n    {result}")
     except (NotOffline, OSError) as error:
-        parser.exit(1, f"{error}\n")
+        raise SystemExit(str(error)) from None
 
 
 if __name__ == "__main__":

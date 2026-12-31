@@ -5,7 +5,8 @@ thrown, photographed and described again by us, and the guide is credited.
 
 python -m lineup_tools.guides de_mirage
 
-lists what the subscribed Workshop guides have for a map.
+lists what the subscribed Workshop guides have for a map. With --workshop it reads the
+guides from another folder, such as the one SteamCMD downloads to.
 """
 
 import argparse
@@ -121,16 +122,34 @@ def read_guide(path: Path) -> tuple[str, list[GuideLineup]]:
     return data["MapName"], lineups
 
 
-def find_guides(cs2_folder: Path, map_name: str) -> dict[str, list[GuideLineup]]:
-    """Returns the lineups of each subscribed guide for the map, by Workshop id."""
+def find_guides(workshop: Path, map_name: str) -> dict[str, list[GuideLineup]]:
+    """Returns the lineups of each guide for the map, by Workshop id."""
     guides = {}
-    for path in sorted((cs2_folder.parents[1] / WORKSHOP).glob("*/*.txt")):
+    for path in sorted(workshop.glob("*/*.txt")):
         if "MapAnnotationNode" not in path.read_text(encoding="utf-8"):
             continue
         guide_map, lineups = read_guide(path)
         if guide_map == map_name:
             guides[path.parent.name] = lineups
     return guides
+
+
+def read_arguments(name: str) -> tuple[str, dict[str, list[GuideLineup]]]:
+    """Reads the command line of a tool that works with guides."""
+    parser = argparse.ArgumentParser(prog=f"lineup_tools.{name}")
+    parser.add_argument("map", help="such as de_mirage")
+    parser.add_argument("--workshop", type=Path, help="folder with a folder per guide")
+    args = parser.parse_args()
+    workshop = args.workshop
+    if workshop is None:
+        cs2_folder = find_cs2(steam_path())
+        if cs2_folder is None:
+            parser.error("CS2 was not found")
+        workshop = cs2_folder.parents[1] / WORKSHOP
+    guides = find_guides(workshop, args.map)
+    if not guides:
+        parser.exit(1, f"There is no guide for {args.map} in {workshop}\n")
+    return args.map, guides
 
 
 def describe(lineup: GuideLineup) -> str:
@@ -144,13 +163,8 @@ def describe(lineup: GuideLineup) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="lineup_tools.guides")
-    parser.add_argument("map", help="such as de_mirage")
-    args = parser.parse_args()
-    cs2_folder = find_cs2(steam_path())
-    if cs2_folder is None:
-        parser.error("CS2 was not found")
-    for guide, lineups in find_guides(cs2_folder, args.map).items():
+    _, guides = read_arguments("guides")
+    for guide, lineups in guides.items():
         print(f"Workshop guide {guide}, {len(lineups)} lineups")
         for lineup in lineups:
             print(describe(lineup))

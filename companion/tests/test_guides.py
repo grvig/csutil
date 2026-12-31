@@ -5,6 +5,7 @@ import pytest
 from lineup_tools.guides import (
     describe,
     find_guides,
+    read_arguments,
     read_click,
     read_guide,
     read_throw,
@@ -83,18 +84,33 @@ def test_reads_how_it_is_thrown(how: str, throw: str | None, click: str | None) 
     assert read_click(how) == click
 
 
-def test_finds_the_guides_for_a_map(tmp_path: Path, guide: Path) -> None:
-    steamapps = tmp_path / "steamapps"
+@pytest.fixture
+def workshop(tmp_path: Path, guide: Path) -> Path:
+    folder = tmp_path / "workshop"
     for name in ("111", "222"):
-        (steamapps / "workshop/content/730" / name).mkdir(parents=True)
-    guide.rename(steamapps / "workshop/content/730/111/fake.txt")
-    other = steamapps / "workshop/content/730/222/publish_data.txt"
+        (folder / name).mkdir(parents=True)
+    guide.rename(folder / "111/fake.txt")
+    other = folder / "222/publish_data.txt"
     other.write_text("not a guide", encoding="utf-8")
+    return folder
 
-    cs2_folder = steamapps / "common" / "CS2"
-    [(name, [lineup])] = find_guides(cs2_folder, "de_fake").items()
+
+def test_finds_the_guides_for_a_map(workshop: Path) -> None:
+    [(name, [lineup])] = find_guides(workshop, "de_fake").items()
     assert name == "111"
     assert describe(lineup).endswith(
         "setpos_exact 0.50 -20.00 30.00;setang -12.50 170.00 0"
     )
-    assert find_guides(cs2_folder, "de_other") == {}
+    assert find_guides(workshop, "de_other") == {}
+
+
+def test_command_line_can_name_a_folder(
+    workshop: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("sys.argv", ["guides", "de_fake", "--workshop", str(workshop)])
+    map_name, guides = read_arguments("guides")
+    assert map_name == "de_fake"
+    assert list(guides) == ["111"]
+    monkeypatch.setattr("sys.argv", ["guides", "de_none", "--workshop", str(workshop)])
+    with pytest.raises(SystemExit):
+        read_arguments("guides")

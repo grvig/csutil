@@ -10,17 +10,15 @@ The results are added to data/measured/MAP.jsonl, and a smoke that is already th
 skipped. Each one still needs our own pictures and wording from lineup_tools.record.
 """
 
-import argparse
 import json
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from cs2_companion.steam import find_cs2, steam_path
 from lineup_tools.aim import distance
 from lineup_tools.game import Game, NotOffline
-from lineup_tools.guides import GuideLineup, find_guides
+from lineup_tools.guides import GuideLineup, read_arguments
 from lineup_tools.throw import Point, Throw, set_up, throw_smoke
 from lineup_tools.try_guide import as_throw
 from lineup_tools.validate import LINEUPS
@@ -123,20 +121,14 @@ def measure_guides(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="lineup_tools.measure")
-    parser.add_argument("map", help="such as de_mirage")
-    args = parser.parse_args()
-    cs2_folder = find_cs2(steam_path())
-    if cs2_folder is None:
-        parser.error("CS2 was not found")
-    guides = find_guides(cs2_folder, args.map)
+    map_name, guides = read_arguments("measure")
     try:
         with Game() as game:
             set_up(game)
-            path = RESULTS / f"{args.map}.jsonl"
+            path = RESULTS / f"{map_name}.jsonl"
             measure_guides(guides, lambda throw: throw_smoke(game, throw), path)
     except (NotOffline, OSError) as error:
-        parser.exit(1, f"{error}\n")
+        raise SystemExit(str(error)) from None
 
 
 if __name__ == "__main__":

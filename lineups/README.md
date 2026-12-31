@@ -159,6 +159,17 @@ in the guides you are subscribed to:
 .venv\Scripts\python -m lineup_tools.guides de_mirage
 ```
 
+Or download one without subscribing, with Valve's
+[SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD). The number is at the end
+of the guide's Workshop address:
+
+```powershell
+steamcmd +login anonymous +workshop_download_item 730 GUIDE-NUMBER +quit
+```
+
+Then add `--workshop` with its `steamapps\workshop\content\730` folder to the commands
+here.
+
 With the map loaded on a local server, throw their smokes to see which still land:
 
 ```powershell
