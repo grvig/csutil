@@ -40,6 +40,9 @@ Lineup data
 - [x] Real GSI payloads saved as fixtures
 - [x] Scripted throws and aim search on an offline server
 - [x] Spawns CS2 really uses counted in the game
+- [x] Lists sorted by part of the map
+- [x] Tools that measure guide smokes and throw saved ones again
+- [ ] Those two tools tried on a local server
 - [ ] Window smoke recorded and verified for each T spawn
 - [ ] Other Mirage T smokes recorded and verified
 
@@ -64,6 +67,8 @@ a spawn.
 - [x] Copyable setpos commands
 - [x] Log of landed throws
 - [x] Tried on a local server
+- [x] Mark a lineup as tested on the phone
+- [ ] Marking and sharing tried on a real phone
 
 ## v2: Other maps
 
@@ -72,6 +77,7 @@ These are the other maps in the Active Duty pool, checked on 20 December 2026.
 - [x] Map picker
 - [x] Spawns of Ancient, Anubis, Cache, Dust II, Inferno and Nuke taken from the
   game files
+- [x] Workshop guides found for every map
 - [ ] Ancient lineups
 - [ ] Anubis lineups
 - [ ] Cache lineups
