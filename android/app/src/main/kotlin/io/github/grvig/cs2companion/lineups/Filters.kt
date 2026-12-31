@@ -48,4 +48,10 @@ fun List<Lineup>.landingAt(place: String?): List<Lineup> {
     return filter { it.target == place || it.target.startsWith("$place from ") }
 }
 
+/** The one to test after [current], starting over at the end. Null when none is left. */
+fun List<Lineup>.nextUntested(current: Lineup): Lineup? {
+    val start = indexOfFirst { it.id == current.id } + 1
+    return (drop(start) + take(start)).find { !it.verified && it.id != current.id }
+}
+
 fun List<Lineup>.isPostPlant(): Boolean = isNotEmpty() && all { it.postPlant }

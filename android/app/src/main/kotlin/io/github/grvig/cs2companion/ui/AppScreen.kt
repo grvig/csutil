@@ -34,9 +34,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.grvig.cs2companion.MainViewModel
 import io.github.grvig.cs2companion.Throws
 import io.github.grvig.cs2companion.lineups.Board
+import io.github.grvig.cs2companion.lineups.Selection
 import io.github.grvig.cs2companion.lineups.boardFor
 import io.github.grvig.cs2companion.lineups.favouritesFirst
 import io.github.grvig.cs2companion.lineups.forMatch
+import io.github.grvig.cs2companion.lineups.nextUntested
 import io.github.grvig.cs2companion.lineups.setposCommand
 import io.github.grvig.cs2companion.lineups.verifyCommand
 import io.github.grvig.cs2companion.live.LaptopLink
@@ -124,12 +126,18 @@ fun AppScreen(viewModel: MainViewModel) {
                 },
                 practice = { lineup ->
                     if (options.practice) {
+                        val next = lineups.nextUntested(lineup)
+                        var onNext: (() -> Unit)? = null
+                        if (next != null) {
+                            onNext = { viewModel.select(Selection(next.spawn, next)) }
+                        }
                         PracticeBar(
                             lineup.setposCommand(),
                             throws[lineup.id] ?: Throws(),
                             works = viewModel.worksHere(lineup),
                             onChange = { viewModel.practiceLog.save(lineup.id, it) },
                             onWorks = { viewModel.setVerified(lineup, it) },
+                            onNext = onNext,
                         )
                         if (ownLineups.any { it.lineup.id == lineup.id }) {
                             OwnLineupBar(

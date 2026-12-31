@@ -74,7 +74,8 @@ not, tap the connection status and type the address from the tray menu.
 - When the bomb is planted, the app switches to post-plant lineups you can throw.
 - Practice mode, also under the connection status, shows untested lineups, counts how
   many throws land and copies the `setpos` command for a server with cheats on. The
-  lists then show how often each lineup landed.
+  lists then show how often each lineup landed, and "Next untested" goes to the next
+  one that still needs a try.
 - In practice mode, "It works in the game" adds an untested lineup to your matches. It
   counts on this phone only. "Share", under the connection status, sends the command
   that marks those lineups as tested on the laptop too.

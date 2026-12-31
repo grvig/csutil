@@ -17,7 +17,8 @@ import io.github.grvig.cs2companion.Throws
 
 /**
  * Counts practice throws of the lineup on screen, copies its setpos command and marks it
- * as tested. [works] is null for a lineup that already counts as tested for everyone.
+ * as tested. [works] is null for a lineup that already counts as tested for everyone, and
+ * [onNext] when there is no other one left to test.
  */
 @Composable
 fun PracticeBar(
@@ -26,6 +27,7 @@ fun PracticeBar(
     works: Boolean?,
     onChange: (Throws) -> Unit,
     onWorks: (Boolean) -> Unit,
+    onNext: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     FlowRow(
@@ -46,6 +48,9 @@ fun PracticeBar(
             SquareButton("Mark as untested", onClick = { onWorks(false) })
         } else if (works == false) {
             SquareButton("It works in the game", onClick = { onWorks(true) })
+        }
+        if (onNext != null) {
+            SquareButton("Next untested", onClick = onNext)
         }
         Text(practiceLabel(throws), style = MaterialTheme.typography.titleLarge)
     }

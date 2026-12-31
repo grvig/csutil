@@ -139,6 +139,16 @@ class LineupsTest {
     }
 
     @Test
+    fun goesThroughTheUntestedOnesInACircle() {
+        val (first, second, third, fourth) = parseMap(FAKE_MAP, "fake").lineups
+        val lineups = listOf(first, second, third, fourth.copy(verified = false))
+        assertEquals("window-2", lineups.nextUntested(first)?.id)
+        assertEquals("jungle", lineups.nextUntested(second)?.id)
+        assertEquals("window-2", lineups.nextUntested(fourth)?.id)
+        assertNull(lineups.take(3).nextUntested(second))
+    }
+
+    @Test
     fun choiceLastsUntilTheNextRound() {
         val chosen = map.selectSpawn("T", 1)
         assertEquals(chosen, chosen.after(freeze, freeze.copy(grenades = mapOf("smoke" to 1))))
