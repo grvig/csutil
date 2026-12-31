@@ -279,9 +279,11 @@ private fun AreaButtons(
                     activeContainerColor = Ink,
                     activeContentColor = Background,
                 ),
+                // The usual padding leaves too little room for Mid in the landscape column.
+                contentPadding = PaddingValues(horizontal = 4.dp),
                 icon = {},
             ) {
-                Text(area, style = MaterialTheme.typography.labelLarge)
+                Text(area, maxLines = 1, style = MaterialTheme.typography.labelLarge)
             }
         }
     }
